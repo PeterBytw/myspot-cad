@@ -647,6 +647,7 @@
 
       <div class="cloud-status">
         <span id="cloud-pill" class="status-pill">⏳ Conectando a Firestore...</span>
+        <button class="view-btn" onclick="switchRoomPrompt()">🔑 Cambiar Sala</button>
         <button class="view-btn" onclick="copyPhoneLink()">📱 Copiar Link Celular</button>
       </div>
     </div>
@@ -753,9 +754,14 @@
             <div class="mobile-only-bar">
               <button id="btn-install-pwa" class="install-pwa-btn" onclick="installPWA()">📲 Instalar App MySpot en mi celular</button>
               <div id="mobile-cloud-status" class="mobile-cloud-dot">🟢 Conectado en tiempo real • MySpot Panamá</div>
-              <button class="btn-app outline" style="font-size:11px; padding:6px; border-color:#cbd5e1; color:#64748b;" onclick="setViewMode('all')">
-                Cambiar a Vista Completa (PC / Hardware PCB)
-              </button>
+              <div style="display:flex; gap:6px;">
+                <button class="btn-app outline" style="font-size:11px; padding:6px; border-color:#cbd5e1; color:#64748b;" onclick="switchRoomPrompt()">
+                  🔑 Sala Privada
+                </button>
+                <button class="btn-app outline" style="font-size:11px; padding:6px; border-color:#cbd5e1; color:#64748b;" onclick="setViewMode('all')">
+                  Vista PC / PCB
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -920,9 +926,13 @@
       appId: "1:682031429448:web:a61ade601921f8ee95a57d"
     };
 
+    const params = new URLSearchParams(window.location.search);
+    const activeRoom = (params.get("room") || "").trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24);
+    const docId = activeRoom ? `bay_14_${activeRoom}` : "bay_14";
+
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const bayRef = doc(db, "myspot_bays", "bay_14");
+    const bayRef = doc(db, "myspot_bays", docId);
 
     const state = {
       dist: 232,
@@ -1413,7 +1423,7 @@
 
     function copyPhoneLink() {
       const base = window.location.href.split("?")[0];
-      const url = `${base}?view=app`;
+      const url = activeRoom ? `${base}?view=app&room=${encodeURIComponent(activeRoom)}` : `${base}?view=app`;
       navigator.clipboard?.writeText(url).then(() => {
         alert("Link de App Celular copiado:\n" + url);
       }).catch(() => {
@@ -1421,11 +1431,23 @@
       });
     }
 
+    function switchRoomPrompt() {
+      const val = prompt("Escribe el código de sala privada (ej: expo14) o déjalo vacío para la sala pública:", activeRoom || "expo14");
+      if (val === null) return;
+      const clean = val.trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24);
+      const nextParams = new URLSearchParams(window.location.search);
+      if (clean) nextParams.set("room", clean);
+      else nextParams.delete("room");
+      if (document.body.classList.contains("mobile-pwa")) nextParams.set("view", "app");
+      const qs = nextParams.toString();
+      window.location.href = window.location.pathname + (qs ? "?" + qs : "");
+    }
+
     // Exponer funciones al DOM
     Object.assign(window, {
       applyPreset, resetDemo, resetFinesOnly, appReserve, appScanGate, appExit,
       onSliderChange, toggleInput, onHoldFineChange, clearLog, setViewMode,
-      copyPhoneLink, toggleProfileEdit, saveProfile, installPWA, onDestChange
+      copyPhoneLink, switchRoomPrompt, toggleProfileEdit, saveProfile, installPWA, onDestChange
     });
 
     // Fecha/hora actual por defecto en el buscador
@@ -1437,7 +1459,6 @@
     }
 
     // Leer parámetro ?view=app / ?view=pcb / ?view=db o modo PWA instalado
-    const params = new URLSearchParams(window.location.search);
     const vParam = params.get("view");
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
     if (["app", "pcb", "db"].includes(vParam)) setViewMode(vParam);
@@ -1451,7 +1472,8 @@
           await pushCloudState();
         }
         onSnapshot(bayRef, (docSnap) => {
-          setCloudBadge(true, "🟢 En Vivo • Firestore (myspot-panama)");
+          const roomLabel = activeRoom ? `🔒 Sala: ${activeRoom}` : "Sala Pública";
+          setCloudBadge(true, `🟢 En Vivo • ${roomLabel} (myspot-panama)`);
           if (!docSnap.exists()) return;
           const d = docSnap.data();
           state.dist = d.dist ?? 232;
