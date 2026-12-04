@@ -693,17 +693,25 @@
 
             <div class="app-card">
               <h4>
-                <span>Vehículo &amp; Suscripción</span>
-                <span style="font-size:10px; color:var(--teal);">Sincronizado</span>
+                <span>Registro &amp; Suscripción</span>
+                <span style="font-size:10px; color:var(--green);">✔ Dado de alta</span>
               </h4>
               <div class="mini-row"><span>Conductor:</span><strong id="lbl-user-name">Henry Solis</strong></div>
-              <div class="mini-row"><span>Auto / Placa:</span><strong id="lbl-user-plate">PA-849201</strong></div>
+              <div class="mini-row"><span>Cuenta:</span><strong id="lbl-user-email" style="font-size:11px;">henry.solis@gmail.com</strong></div>
+              <div class="mini-row"><span>Vehículo / Placa:</span><strong id="lbl-user-plate">Toyota Corolla • PA-849201</strong></div>
               <div class="mini-row"><span>Tag PanaPass:</span><strong id="lbl-user-tag">ENA-9028-4412</strong></div>
               <div class="mini-row"><span>Plan Mensual:</span><strong style="color:var(--green)">Activo (Visa ••42)</strong></div>
               <div class="mini-row"><span>Cargos de Multa:</span><strong id="app-penalty-total" style="color:var(--navy)">$0.00 USD</strong></div>
 
               <div id="profile-edit" class="profile-edit">
+                <select id="inp-auth" style="width:100%; padding:5px 7px; font-size:11.5px; border:1px solid #cbd5e1; border-radius:6px;">
+                  <option value="Gmail">Registrado con Gmail</option>
+                  <option value="Red Social">Registrado con Red Social</option>
+                  <option value="Email">Registro Directo</option>
+                </select>
                 <input id="inp-name" type="text" placeholder="Nombre completo" value="Henry Solis" />
+                <input id="inp-email" type="email" placeholder="Correo (ej. usuario@gmail.com)" value="henry.solis@gmail.com" />
+                <input id="inp-car" type="text" placeholder="Auto (ej. Toyota Corolla Gris)" value="Toyota Corolla Gris" />
                 <input id="inp-plate" type="text" placeholder="Placa (ej. PA-849201)" value="PA-849201" />
                 <input id="inp-tag" type="text" placeholder="ID PanaPass" value="ENA-9028-4412" />
                 <button class="btn-app teal" style="padding:5px;" onclick="saveProfile()">Guardar Usuario</button>
@@ -719,18 +727,26 @@
                   <option value="casco">📍 Destino: Casco Antiguo / Cinta Costera</option>
                   <option value="tocumen">📍 Destino: Tocumen (Fuera de radio 1 km)</option>
                 </select>
-                <input id="inp-datetime" type="datetime-local" style="width:100%; padding:4px 7px; border-radius:6px; border:1px solid #cbd5e1; font-size:11px; color:var(--text);" />
+                <div style="display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:4px;">
+                  <input id="inp-date" type="date" style="padding:4px 5px; border-radius:6px; border:1px solid #cbd5e1; font-size:10.5px; color:var(--text);" />
+                  <input id="inp-tstart" type="time" value="10:00" title="Hora inicio" style="padding:4px 5px; border-radius:6px; border:1px solid #cbd5e1; font-size:10.5px; color:var(--text);" />
+                  <input id="inp-tend" type="time" value="12:00" title="Hora fin" style="padding:4px 5px; border-radius:6px; border:1px solid #cbd5e1; font-size:10.5px; color:var(--text);" />
+                </div>
               </div>
               <div class="mini-row"><span>Local más cercano:</span><strong id="lbl-local-found" style="color:var(--teal)">Torre Central (320 m)</strong></div>
               <div class="mini-row"><span>Bahía Asignada:</span><strong id="app-slot-badge">Ninguna</strong></div>
+              <div id="indoor-nav-box" style="display:none; margin-top:6px; background:#eff6ff; border:1px solid #93c5fd; border-radius:7px; padding:6px 8px; font-size:10.8px; color:#1e3a8a;">
+                <strong>🗺️ Cómo ubicar tu Bahía #14:</strong><br/>
+                <span id="indoor-nav-txt">Ingresa por Pluma Norte → Baja a Sótano 1 → Pasillo B → 4.º espacio a tu derecha.</span>
+              </div>
               <div style="margin-top:8px; display:flex; gap:6px;">
                 <button id="btn-reserve" class="btn-app teal" onclick="appReserve()">1. Reservar Bahía #14</button>
-                <button id="btn-exit" class="btn-app outline" onclick="appExit()" disabled>Salir</button>
+                <button id="btn-exit" class="btn-app outline" onclick="appExit()" disabled>Salir del Local</button>
               </div>
             </div>
 
             <div class="qr-box">
-              <svg class="qr-svg" viewBox="0 0 24 24" fill="#0f2043">
+              <svg id="qr-svg" class="qr-svg" viewBox="0 0 24 24" fill="#0f2043">
                 <rect x="2" y="2" width="7" height="7"/><rect x="4" y="4" width="3" height="3" fill="#fff"/>
                 <rect x="15" y="2" width="7" height="7"/><rect x="17" y="4" width="3" height="3" fill="#fff"/>
                 <rect x="2" y="15" width="7" height="7"/><rect x="4" y="17" width="3" height="3" fill="#fff"/>
@@ -740,9 +756,10 @@
               </svg>
               <div style="font-size:11px; flex:1;">
                 <strong>Filtro de Entrada Seguro</strong><br/>
+                <span id="qr-token-lbl" style="font-family:Consolas,monospace; font-size:10px; color:var(--navy); font-weight:700;">Sin código QR generado</span><br/>
                 <span id="gate-status-txt" style="color:var(--muted)">Sin reserva activa</span>
                 <button id="btn-gate" class="btn-app" style="margin-top:5px; padding:5px;" onclick="appScanGate()" disabled>
-                  2. Validar PanaPass / QR
+                  2. Escanear QR / PanaPass
                 </button>
               </div>
             </div>
@@ -943,10 +960,14 @@
       gateCheckedIn: false,
       penaltyTotal: 0,
       holdFine: false,
+      userAuthType: "Gmail",
       userName: "Henry Solis",
+      userEmail: "henry.solis@gmail.com",
+      userCar: "Toyota Corolla Gris",
       userPlate: "PA-849201",
       panapassTag: "ENA-9028-4412",
       destKey: "calle50",
+      qrToken: "",
       mode: "LIBRE",
       logs: [],
       discrepancyStart: null,
@@ -976,10 +997,14 @@
           gateCheckedIn: state.gateCheckedIn,
           penaltyTotal: state.penaltyTotal,
           holdFine: state.holdFine,
+          userAuthType: state.userAuthType,
           userName: state.userName,
+          userEmail: state.userEmail,
+          userCar: state.userCar,
           userPlate: state.userPlate,
           panapassTag: state.panapassTag,
           destKey: state.destKey,
+          qrToken: state.qrToken,
           mode: state.mode,
           logs: state.logs.slice(0, 12),
           updatedAt: new Date().toISOString()
@@ -1035,10 +1060,10 @@
     }
 
     const DESTINATIONS = {
-      calle50: { local: "Torre Central (320 m)", available: true },
-      multiplaza: { local: "Parking Punta Pacífica (480 m)", available: true },
-      casco: { local: "Plaza Catedral (650 m)", available: true },
-      tocumen: { local: "Sin locales en radio de 1 km", available: false }
+      calle50: { local: "Torre Central (320 m)", guide: "Pluma Norte → Sótano 1 → Pasillo B → 4.º espacio a tu derecha (#14).", available: true },
+      multiplaza: { local: "Parking Punta Pacífica (480 m)", guide: "Acceso Este → Nivel 2 → Fila Verde → Plaza #14 frente al ascensor.", available: true },
+      casco: { local: "Plaza Catedral (650 m)", guide: "Entrada Principal → Nivel 1 → Sector C → Espacio #14.", available: true },
+      tocumen: { local: "Sin locales en radio de 1 km", guide: "", available: false }
     };
 
     function onDestChange() {
@@ -1048,7 +1073,10 @@
     }
 
     function saveProfile() {
+      state.userAuthType = document.getElementById("inp-auth").value || "Gmail";
       state.userName = document.getElementById("inp-name").value.trim() || "Henry Solis";
+      state.userEmail = document.getElementById("inp-email").value.trim() || "henry.solis@gmail.com";
+      state.userCar = document.getElementById("inp-car").value.trim() || "Toyota Corolla Gris";
       state.userPlate = document.getElementById("inp-plate").value.trim() || "PA-849201";
       state.panapassTag = document.getElementById("inp-tag").value.trim() || "ENA-9028-4412";
       document.getElementById("profile-edit").classList.remove("open");
@@ -1060,6 +1088,7 @@
       state.rt = true;
       state.gateCheckedIn = false;
       state.id = false;
+      state.qrToken = "MYS-14-" + Math.random().toString(36).slice(2, 7).toUpperCase();
       evaluateLocalAndPush();
     }
 
@@ -1075,6 +1104,7 @@
       state.rt = false;
       state.id = false;
       state.gateCheckedIn = false;
+      state.qrToken = "";
       evaluateLocalAndPush();
     }
 
@@ -1215,7 +1245,8 @@
         } else if (nextMode === "MULTA") {
           state.penaltyTotal += 15;
           playAlertBeep();
-          pushLog("REQ [b+d]: INFRACCIÓN — PENALIZACIÓN $15 USD", { slot: 14, occupied: true, valid_user: false, penalty_charge_usd: 15.00 }, "err");
+          const reason = !state.rt ? "Sin reserva vigente en horario" : "Usuario ajeno en Bahia #14";
+          pushLog("REQ [b+d]: INFRACCIÓN — PENALIZACIÓN $15 USD", { slot: 14, occupied: true, valid_user: false, reason, penalty_charge_usd: 15.00 }, "err");
         } else if (nextMode === "FAIL_EA") {
           pushLog("BONUS [e.a]: FALSO DISPONIBLE", { slot: 14, alert: "FAIL_PROOF_E_A", lock_slot: true }, "warn");
         } else if (nextMode === "FAIL_EB") {
@@ -1234,20 +1265,34 @@
 
       // Perfil y App
       const shortName = state.userName.split(" ")[0] || "Usuario";
-      document.getElementById("chip-user").textContent = `Gmail • ${shortName}`;
+      document.getElementById("chip-user").textContent = `${state.userAuthType} • ${shortName}`;
       document.getElementById("lbl-user-name").textContent = state.userName;
-      document.getElementById("lbl-user-plate").textContent = state.userPlate;
+      document.getElementById("lbl-user-email").textContent = state.userEmail;
+      document.getElementById("lbl-user-plate").textContent = `${state.userCar} • ${state.userPlate}`;
       document.getElementById("lbl-user-tag").textContent = state.panapassTag;
       document.getElementById("app-penalty-total").textContent = `$${state.penaltyTotal.toFixed(2)} USD`;
       document.getElementById("app-penalty-total").style.color = state.penaltyTotal > 0 ? "var(--red)" : "var(--navy)";
 
-      // Destino y radio 1 km
+      // Destino y radio 1 km + guía interna
       const destInfo = DESTINATIONS[state.destKey] || DESTINATIONS.calle50;
       const selDest = document.getElementById("sel-dest");
       if (selDest && selDest.value !== state.destKey) selDest.value = state.destKey;
       const lblLocal = document.getElementById("lbl-local-found");
       lblLocal.textContent = destInfo.local;
       lblLocal.style.color = destInfo.available ? "var(--teal)" : "var(--red)";
+
+      const navBox = document.getElementById("indoor-nav-box");
+      if (state.rt && destInfo.available) {
+        navBox.style.display = "block";
+        document.getElementById("indoor-nav-txt").textContent = destInfo.guide;
+      } else {
+        navBox.style.display = "none";
+      }
+
+      const qrLbl = document.getElementById("qr-token-lbl");
+      qrLbl.textContent = state.rt
+        ? `QR Único: ${state.qrToken || "MYS-14-ACTIVO"}`
+        : "Sin código QR generado";
 
       document.getElementById("btn-reserve").disabled = state.rt || !destInfo.available;
       document.getElementById("btn-gate").disabled = !state.rt || state.gateCheckedIn;
@@ -1351,7 +1396,10 @@
         dbStatus.innerHTML = "<span class='pill pill-red'>VIOLATION</span>";
         dbUser.textContent = "Infractor detectado";
         adminBox.className = "admin-box alert-red";
-        adminBox.innerHTML = "<strong>🚨 Cargo Automático Aplicado ($15.00 USD):</strong><br/>Ocupación sin reserva o usuario no autorizado registrada en Firestore.";
+        const fineCause = !state.rt
+          ? "Ocupación sin reserva vigente para esta franja horaria."
+          : "Bahía #14 reservada, pero vehículo no validado / ajeno (PanaPass/QR no coincide).";
+        adminBox.innerHTML = `<strong>🚨 Cargo Automático Aplicado ($15.00 USD):</strong><br/>${fineCause}`;
       } else {
         document.getElementById("led-ambar").classList.add("on-amber");
         lamp.textContent = "SEMÁFORO: ÁMBAR (FAIL-PROOF)";
@@ -1450,12 +1498,12 @@
       copyPhoneLink, switchRoomPrompt, toggleProfileEdit, saveProfile, installPWA, onDestChange
     });
 
-    // Fecha/hora actual por defecto en el buscador
-    const dtInput = document.getElementById("inp-datetime");
-    if (dtInput && !dtInput.value) {
+    // Fecha actual por defecto en el buscador
+    const dateInput = document.getElementById("inp-date");
+    if (dateInput && !dateInput.value) {
       const now = new Date();
       now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-      dtInput.value = now.toISOString().slice(0, 16);
+      dateInput.value = now.toISOString().slice(0, 10);
     }
 
     // Leer parámetro ?view=app / ?view=pcb / ?view=db o modo PWA instalado
@@ -1484,10 +1532,14 @@
           state.gateCheckedIn = !!d.gateCheckedIn;
           state.penaltyTotal = Number(d.penaltyTotal ?? 0);
           state.holdFine = !!d.holdFine;
+          state.userAuthType = d.userAuthType || "Gmail";
           state.userName = d.userName || "Henry Solis";
+          state.userEmail = d.userEmail || "henry.solis@gmail.com";
+          state.userCar = d.userCar || "Toyota Corolla Gris";
           state.userPlate = d.userPlate || "PA-849201";
           state.panapassTag = d.panapassTag || "ENA-9028-4412";
           state.destKey = d.destKey || "calle50";
+          state.qrToken = d.qrToken || "";
           state.mode = d.mode || "LIBRE";
           state.logs = Array.isArray(d.logs) ? d.logs : [];
           syncUI();
