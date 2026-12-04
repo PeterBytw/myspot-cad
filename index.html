@@ -906,6 +906,7 @@
       font-size: 9.5px; font-weight: 800; color: #fff; font-family: var(--font-mono);
     }
     .pill-green { background: var(--green); }
+    .pill-teal { background: var(--teal-dark); }
     .pill-blue { background: var(--blue); }
     .pill-red { background: var(--red); }
     .pill-amber { background: var(--amber); }
@@ -1162,6 +1163,9 @@
                     <span id="gate-status-txt" style="color:var(--muted); font-size:10.5px;">Reserva primero en Explorar</span>
                     <button id="btn-gate" class="btn-app blue" style="margin-top:6px; padding:6px; font-size:11px;" onclick="appScanGate()" disabled>
                       2. Escanear QR / PanaPass
+                    </button>
+                    <button id="btn-park" class="btn-app teal" style="margin-top:5px; padding:6px; font-size:11px;" onclick="appParkCar()" disabled>
+                      3. Estacionar Auto en #14
                     </button>
                   </div>
                 </div>
@@ -1589,6 +1593,7 @@
           destKey: state.destKey,
           qrToken: state.qrToken,
           mode: state.mode,
+          parkedSince: state.parkedSince || null,
           logs: state.logs.slice(0, 14),
           updatedAt: new Date().toISOString()
         });
@@ -1776,12 +1781,14 @@
 
       const bayColor = (st) => {
         if (st === "AVAILABLE") return { fill: "rgba(22,163,74,0.22)", stroke: "#22c55e", text: "#bbf7d0" };
+        if (st === "RESERVED" || st === "CHECKED_IN") return { fill: "rgba(0,180,157,0.34)", stroke: "#5eead4", text: "#ccfbf1" };
         if (st === "OCCUPIED_OK" || st === "OCCUPIED") return { fill: "rgba(37,99,235,0.25)", stroke: "#3b82f6", text: "#bfdbfe" };
         if (st === "VIOLATION") return { fill: "rgba(220,38,38,0.34)", stroke: "#ef4444", text: "#fecaca" };
         return { fill: "rgba(217,119,6,0.28)", stroke: "#f59e0b", text: "#fde68a" };
       };
 
-      const bay14Status = state.mode === "LIBRE" ? "AVAILABLE"
+      const bay14Status = state.mode === "LIBRE"
+        ? (state.rt ? (state.gateCheckedIn ? "CHECKED_IN" : "RESERVED") : "AVAILABLE")
         : (state.mode === "VALIDO" ? "OCCUPIED_OK"
         : (state.mode === "MULTA" ? "VIOLATION"
         : ((state.mode === "VERIFICANDO" || state.mode === "GRACIA_PAUSA") ? "FAULT_LOCKED" : "FAULT_LOCKED")));
@@ -1874,12 +1881,21 @@
       state.gateCheckedIn = false;
       state.id = false;
       state.qrToken = "MYS-14-" + Math.random().toString(36).slice(2, 7).toUpperCase();
+      pushLog("APP [RESERVA]: BAHÍA #14 RESERVADA", { slot: 14, status: "RESERVED", user: state.userName, qr: state.qrToken });
       evaluateLocalAndPush();
     }
 
     function appScanGate() {
       state.gateCheckedIn = true;
       state.id = true;
+      pushLog("PLUMA [CHECK-IN]: PANAPASS / QR VALIDADO", { gate: "PLUMA_NORTE", auth: "PanaPass_QR", tag: state.panapassTag, barrier: "OPEN" });
+      evaluateLocalAndPush();
+    }
+
+    function appParkCar() {
+      state.vok = true;
+      state.dist = 80;
+      state.s2 = true;
       evaluateLocalAndPush();
     }
 
@@ -2083,6 +2099,8 @@
 
       document.getElementById("btn-reserve").disabled = state.rt || !destInfo.available;
       document.getElementById("btn-gate").disabled = !state.rt || state.gateCheckedIn;
+      const parkBtn = document.getElementById("btn-park");
+      if (parkBtn) parkBtn.disabled = !state.gateCheckedIn || state.mode === "VALIDO";
       document.getElementById("btn-exit").disabled = !(state.rt || s1 || state.s2);
 
       const bayLabel = state.rt
@@ -2162,16 +2180,26 @@
       // Mode visuals
       if (state.mode === "LIBRE") {
         document.getElementById("led-verde").classList.add("on-green");
-        lamp.textContent = "SEMÁFORO: VERDE (LIBRE)";
-        lamp.style.background = "var(--green)";
-        appBanner.style.cssText = "background:#dcfce7; color:#166534; border-color:#86efac;";
+        lamp.textContent = state.rt
+          ? (state.gateCheckedIn ? "SEMÁFORO: VERDE (EN CAMINO)" : "SEMÁFORO: VERDE (RESERVADA)")
+          : "SEMÁFORO: VERDE (LIBRE)";
+        lamp.style.background = state.rt ? "var(--teal-dark)" : "var(--green)";
+        appBanner.style.cssText = state.rt
+          ? "background:#ccfbf1; color:#0f766e; border-color:#5eead4;"
+          : "background:#dcfce7; color:#166534; border-color:#86efac;";
         appBanner.innerHTML = state.rt
-          ? `<span>🟢 Bahía #14 RESERVADA</span><span id="app-session-timer" style="font-family:var(--font-mono); font-size:10px;">QR Activo</span>`
-          : `<span>🟢 Bahía #14 Disponible</span><span id="app-session-timer" style="font-family:var(--font-mono); font-size:10px;">Torre Central</span>`;
-        dbStatus.innerHTML = "<span class='pill pill-green'>AVAILABLE</span>";
+          ? (state.gateCheckedIn
+              ? `<span>🟢 Barrera Abierta • Dirígete a #14</span><span id="app-session-timer" style="font-family:var(--font-mono); font-size:10px;">Check-in ✔</span>`
+              : `<span>🟢 Bahía #14 RESERVADA</span><span id="app-session-timer" style="font-family:var(--font-mono); font-size:10px;">QR Activo</span>`)
+          : `<span>🟢 Bahía #14 Disponible</span><span id="app-session-timer" style="font-family:var(--font-mono); font-size:10px;">${activeRoom || "Torre Central"}</span>`;
+        dbStatus.innerHTML = state.rt
+          ? `<span class='pill pill-teal'>${state.gateCheckedIn ? "CHECK_IN_OK" : "RESERVED"}</span>`
+          : "<span class='pill pill-green'>AVAILABLE</span>";
         dbUser.textContent = state.rt ? `Reservado (${shortName})` : "—";
         adminBox.className = "admin-box alert-ok";
-        adminBox.innerHTML = "<strong>Consola Admin / Cloud:</strong><br/>Bahía #14 libre y operativa. Sincronizada con Firestore.";
+        adminBox.innerHTML = state.rt
+          ? `<strong>Reserva Activa en Curso:</strong><br/>Bahía #14 apartada para ${state.userName} (${state.qrToken || "QR"}). ${state.gateCheckedIn ? "Pluma Norte abierta — vehículo en camino a la bahía." : "Esperando escaneo QR/PanaPass en entrada."}`
+          : "<strong>Consola Admin / Cloud:</strong><br/>Bahía #14 libre y operativa. Sincronizada con Firestore.";
       } else if (state.mode === "VALIDO") {
         document.getElementById("led-azul").classList.add("on-blue");
         lamp.textContent = "SEMÁFORO: AZUL (OCUPADO VÁLIDO)";
@@ -2328,7 +2356,7 @@
     }
 
     Object.assign(window, {
-      applyPreset, resetDemo, resetFinesOnly, appReserve, appScanGate, appExit,
+      applyPreset, resetDemo, resetFinesOnly, appReserve, appScanGate, appParkCar, appExit,
       onSliderChange, toggleInput, onHoldFineChange, clearLog, setViewMode,
       copyPhoneLink, switchRoomPrompt, saveProfile, installPWA, onDestChange,
       pickDest, switchAppTab, switchNocTab, inspectBay, exportCSV
@@ -2375,6 +2403,7 @@
           state.destKey = d.destKey || "calle50";
           state.qrToken = d.qrToken || "";
           state.mode = d.mode || "LIBRE";
+          state.parkedSince = d.parkedSince || null;
           state.logs = Array.isArray(d.logs) ? d.logs : [];
           syncUI();
         }, (err) => {
