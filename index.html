@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MySpot OS v3.0 — Smart Parking NOC + App PanaPass + Firestore</title>
-  <meta name="theme-color" content="#0b1120" />
+  <title>MySpot Panamá — Estacionamiento Inteligente, Suscripciones &amp; Plataforma CAD</title>
+  <meta name="theme-color" content="#070d19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="MySpot" />
@@ -40,9 +40,11 @@
       --font-mono: "JetBrains Mono", Consolas, monospace;
       --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
       --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.09);
+      --shadow-lg: 0 24px 50px rgba(7, 13, 25, 0.16);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
       font-family: var(--font-sans);
       background: radial-gradient(circle at top right, #e2ecf7 0%, #edf2f7 45%, #e8eef5 100%);
@@ -52,16 +54,19 @@
       flex-direction: column;
     }
 
-    /* ================= HEADER NOC ================= */
+    /* ================= TOP HEADER ================= */
     header {
       background: linear-gradient(135deg, #070d19 0%, #0f1d38 60%, #0b2436 100%);
       color: #f8fafc;
-      padding: 12px 20px 10px;
+      padding: 11px 20px;
       border-bottom: 3px solid var(--teal);
       box-shadow: 0 4px 20px rgba(7, 13, 25, 0.28);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
     }
     .header-top {
       display: flex;
@@ -69,170 +74,316 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      max-width: 1520px;
+      width: 100%;
+      margin: 0 auto;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 11px; cursor: pointer; }
     .brand-logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
+      width: 38px; height: 38px; border-radius: 10px;
       background: linear-gradient(135deg, #00b49d 0%, #0284c7 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 16px;
-      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 15px; color: #fff;
       box-shadow: 0 4px 14px rgba(0, 180, 157, 0.45);
-      letter-spacing: -0.5px;
     }
     .brand-info h1 {
-      font-size: 16.5px;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      font-size: 16px; font-weight: 800; letter-spacing: -0.3px;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
     }
     .ver-pill {
-      font-size: 10px;
-      font-family: var(--font-mono);
-      background: rgba(0, 180, 157, 0.2);
-      border: 1px solid rgba(0, 180, 157, 0.5);
-      color: #5eead4;
-      padding: 2px 7px;
-      border-radius: 99px;
-      font-weight: 700;
+      font-size: 10px; font-family: var(--font-mono);
+      background: rgba(0, 180, 157, 0.2); border: 1px solid rgba(0, 180, 157, 0.5);
+      color: #5eead4; padding: 2px 7px; border-radius: 99px; font-weight: 700;
     }
-    .brand-info p { font-size: 11.5px; color: #94a3b8; margin-top: 1px; }
+    .brand-info p { font-size: 11px; color: #94a3b8; margin-top: 1px; }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .header-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
     .noc-clock {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 5px 10px;
-      border-radius: 8px;
-      color: #cbd5e1;
+      font-family: var(--font-mono); font-size: 10.5px;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 5px 9px; border-radius: 8px; color: #cbd5e1;
     }
     .status-pill {
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 5px 12px;
-      border-radius: 99px;
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      color: #fde68a;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      font-size: 11px; font-weight: 700; padding: 5px 11px; border-radius: 99px;
+      background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a; display: inline-flex; align-items: center; gap: 6px;
     }
     .status-pill.online {
-      background: rgba(22, 163, 74, 0.22);
-      border-color: rgba(74, 222, 128, 0.55);
-      color: #bbf7d0;
+      background: rgba(22, 163, 74, 0.22); border-color: rgba(74, 222, 128, 0.55); color: #bbf7d0;
     }
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: currentColor;
-      animation: pulseGlow 1.6s infinite;
-    }
-    @keyframes pulseGlow {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.82); }
-    }
+    .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulseGlow 1.6s infinite; }
+    @keyframes pulseGlow { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 
     .toolbar-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      padding-top: 7px; border-top: 1px solid rgba(255, 255, 255, 0.1);
+      max-width: 1520px; width: 100%; margin: 0 auto;
     }
-    .view-tabs, .demo-presets {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
+    .view-tabs, .demo-presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .view-btn {
       border: 1px solid rgba(255, 255, 255, 0.22);
       background: rgba(255, 255, 255, 0.06);
       color: #e2e8f0;
-      padding: 5px 11px;
+      padding: 5px 10px;
       border-radius: 7px;
-      font-size: 11.5px;
+      font-size: 11.2px;
       font-weight: 700;
       cursor: pointer;
       font-family: var(--font-sans);
       transition: all 0.15s ease;
     }
-    .view-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .view-btn:hover { background: rgba(255, 255, 255, 0.15); }
     .view-btn.active {
       background: linear-gradient(135deg, var(--teal), #0d9488);
-      border-color: #5eead4;
-      color: #fff;
+      border-color: #5eead4; color: #fff;
       box-shadow: 0 2px 10px rgba(0, 180, 157, 0.35);
     }
-
-    .demo-presets span { font-size: 11px; color: #94a3b8; font-weight: 700; margin-right: 2px; }
-    .preset-btn {
-      border: none;
-      border-radius: 7px;
-      padding: 5px 10px;
-      font-size: 11px;
+    .auth-nav-btn {
+      border: 1px solid #38bdf8;
+      background: rgba(37, 99, 235, 0.22);
+      color: #e0f2fe;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
-      color: #fff;
       font-family: var(--font-sans);
-      transition: transform 0.12s, filter 0.12s;
     }
-    .preset-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .auth-nav-btn.logged {
+      background: rgba(0, 180, 157, 0.22);
+      border-color: #5eead4;
+      color: #ccfbf1;
+    }
+
+    .demo-presets.hidden { display: none; }
+    .demo-presets span { font-size: 11px; color: #94a3b8; font-weight: 700; margin-right: 2px; }
+    .preset-btn {
+      border: none; border-radius: 7px; padding: 5px 9px; font-size: 10.8px;
+      font-weight: 700; cursor: pointer; color: #fff; font-family: var(--font-sans);
+    }
     .p-green { background: #16a34a; }
     .p-blue { background: #2563eb; }
     .p-red { background: #dc2626; }
     .p-amber { background: #d97706; }
     .p-dark { background: #334155; }
 
-    /* ================= KPI TELEMETRY RIBBON ================= */
-    .kpi-strip {
-      max-width: 1520px;
-      width: 100%;
-      margin: 12px auto 0;
-      padding: 0 14px;
+    /* ================= LANDING SAAS VIEW ================= */
+    .landing-view { display: none; flex-direction: column; }
+    .landing-view.active { display: flex; }
+
+    .hero-section {
+      background: radial-gradient(circle at 80% 20%, #0f2d4a 0%, #070d19 65%);
+      color: #fff;
+      padding: 48px 20px 54px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .hero-grid {
+      max-width: 1240px;
+      margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-    }
-    .kpi-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 14px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 34px;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      position: relative;
-      overflow: hidden;
     }
-    .kpi-card::before {
-      content: "";
-      position: absolute;
-      left: 0; top: 0; bottom: 0;
-      width: 4px;
-      background: var(--teal);
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(0, 180, 157, 0.14); border: 1px solid rgba(94, 234, 212, 0.4);
+      color: #5eead4; font-size: 11.5px; font-weight: 700; padding: 5px 12px; border-radius: 99px;
+      margin-bottom: 14px;
     }
+    .hero-title {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 800; line-height: 1.12; letter-spacing: -0.9px;
+      margin-bottom: 14px;
+    }
+    .hero-title span {
+      background: linear-gradient(90deg, #2dd4bf, #38bdf8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-desc { font-size: 15.5px; color: #cbd5e1; line-height: 1.6; max-width: 580px; margin-bottom: 22px; }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 11px; margin-bottom: 22px; }
+    .btn-cta-primary {
+      background: linear-gradient(135deg, var(--teal), #0d9488);
+      color: #fff; border: none; border-radius: 10px; padding: 12px 20px;
+      font-size: 13.5px; font-weight: 800; cursor: pointer; font-family: var(--font-sans);
+      box-shadow: 0 8px 24px rgba(0, 180, 157, 0.35);
+    }
+    .btn-cta-secondary {
+      background: rgba(255, 255, 255, 0.08); color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 10px; padding: 12px 18px;
+      font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: var(--font-sans);
+    }
+    .hero-metrics { display: flex; flex-wrap: wrap; gap: 22px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12); }
+    .hero-metric strong { display: block; font-size: 20px; font-family: var(--font-mono); color: #5eead4; }
+    .hero-metric span { font-size: 11.5px; color: #94a3b8; }
+
+    .hero-live-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.4);
+    }
+    .hero-live-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 12px;
+      font-size: 12px; font-weight: 700; color: #7dd3fc;
+    }
+    .hero-live-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 0; border-bottom: 1px dashed rgba(255,255,255,0.08); font-size: 12.5px;
+    }
+
+    .trust-bar {
+      background: #0b1324; border-bottom: 1px solid #1e293b; padding: 14px 20px;
+      text-align: center; color: #94a3b8; font-size: 12px; font-weight: 700;
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 26px;
+    }
+    .trust-bar span { display: inline-flex; align-items: center; gap: 6px; color: #cbd5e1; }
+
+    .section-wrap { max-width: 1220px; margin: 0 auto; padding: 48px 20px; width: 100%; }
+    .section-head { text-align: center; max-width: 720px; margin: 0 auto 30px; }
+    .section-kicker {
+      font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px;
+      color: var(--teal-dark); margin-bottom: 6px;
+    }
+    .section-title { font-size: clamp(22px, 3vw, 31px); font-weight: 800; color: var(--bg-navy); letter-spacing: -0.5px; }
+    .section-sub { font-size: 14px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
+
+    .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .step-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+      box-shadow: var(--shadow-sm); position: relative;
+    }
+    .step-num {
+      width: 30px; height: 30px; border-radius: 9px; background: var(--teal-soft); color: var(--teal-dark);
+      font-family: var(--font-mono); font-weight: 800; font-size: 14px;
+      display: flex; align-items: center; justify-content: center; margin-bottom: 10px;
+    }
+    .step-card h3 { font-size: 14.5px; font-weight: 800; margin-bottom: 6px; color: var(--bg-navy); }
+    .step-card p { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+    /* PRICING */
+    .pricing-section { background: #ffffff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .billing-toggle {
+      display: inline-flex; background: #f1f5f9; padding: 4px; border-radius: 99px;
+      border: 1px solid var(--border); margin-top: 14px; gap: 4px;
+    }
+    .billing-btn {
+      border: none; background: transparent; padding: 6px 15px; border-radius: 99px;
+      font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; font-family: var(--font-sans);
+    }
+    .billing-btn.active { background: var(--bg-navy); color: #fff; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch; }
+    .price-card {
+      background: #f8fafc; border: 1.5px solid var(--border); border-radius: 18px; padding: 24px 20px;
+      display: flex; flex-direction: column; justify-content: space-between; position: relative;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .price-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+    .price-card.featured {
+      background: linear-gradient(180deg, #070d19 0%, #0f1d38 100%);
+      color: #fff; border: 2px solid var(--teal);
+      box-shadow: 0 18px 40px rgba(7, 13, 25, 0.22);
+    }
+    .pop-tag {
+      position: absolute; top: -12px; right: 18px;
+      background: linear-gradient(135deg, var(--teal), #0284c7); color: #fff;
+      font-size: 10.5px; font-weight: 800; padding: 4px 10px; border-radius: 99px;
+    }
+    .plan-name { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+    .plan-desc { font-size: 12.2px; color: var(--muted); min-height: 36px; }
+    .price-card.featured .plan-desc { color: #94a3b8; }
+    .plan-price {
+      font-family: var(--font-mono); font-size: 32px; font-weight: 800; margin: 14px 0 4px;
+    }
+    .plan-price small { font-size: 13px; font-weight: 600; opacity: 0.75; }
+    .plan-features { list-style: none; margin: 14px 0 20px; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; }
+    .plan-features li { display: flex; gap: 7px; align-items: flex-start; }
+    .plan-btn {
+      width: 100%; border: none; border-radius: 10px; padding: 11px;
+      font-size: 13px; font-weight: 800; cursor: pointer; font-family: var(--font-sans);
+    }
+    .plan-btn.outline { background: #fff; border: 1.5px solid var(--bg-navy); color: var(--bg-navy); }
+    .plan-btn.primary { background: linear-gradient(135deg, var(--teal), #0d9488); color: #fff; }
+
+    .cad-showcase {
+      background: linear-gradient(135deg, #0b1120 0%, #162a4a 100%);
+      color: #fff; border-radius: 20px; padding: 28px;
+      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; align-items: center;
+    }
+    .cad-spec-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .cad-spec-item {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 10px; font-size: 12px;
+    }
+    .cad-spec-item strong { display: block; color: #5eead4; font-family: var(--font-mono); font-size: 12.5px; margin-bottom: 2px; }
+
+    footer {
+      background: #070d19; color: #94a3b8; padding: 22px 20px; text-align: center;
+      font-size: 12px; border-top: 2px solid #1e293b;
+    }
+
+    /* ================= MODALS (AUTH & CHECKOUT) ================= */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(5px);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #ffffff; border-radius: 18px; width: 100%; max-width: 460px;
+      max-height: 92vh; overflow-y: auto; box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border); padding: 20px; position: relative;
+    }
+    .modal-close {
+      position: absolute; top: 14px; right: 14px; border: none; background: #f1f5f9;
+      width: 28px; height: 28px; border-radius: 99px; font-weight: 800; cursor: pointer; color: #334155;
+    }
+    .modal-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: #f1f5f9; padding: 4px; border-radius: 10px; margin: 12px 0 14px;
+    }
+    .modal-tab {
+      border: none; background: transparent; padding: 7px; border-radius: 8px;
+      font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; font-family: var(--font-sans);
+    }
+    .modal-tab.active { background: #fff; color: var(--bg-navy); box-shadow: var(--shadow-sm); }
+
+    .google-btn {
+      width: 100%; display: flex; align-items: center; justify-content: center; gap: 9px;
+      background: #fff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 10px;
+      font-size: 12.5px; font-weight: 700; color: #0f172a; cursor: pointer; font-family: var(--font-sans);
+      transition: background 0.15s;
+    }
+    .google-btn:hover { background: #f8fafc; border-color: #94a3b8; }
+    .divider-or {
+      display: flex; align-items: center; gap: 10px; margin: 12px 0;
+      font-size: 11px; color: var(--muted); font-weight: 700;
+    }
+    .divider-or::before, .divider-or::after { content: ""; flex: 1; height: 1px; background: #e2e8f0; }
+    .field-lbl { display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 3px; }
+    .modal-input {
+      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 12.5px; font-family: var(--font-sans); margin-bottom: 9px;
+    }
+    .modal-msg {
+      display: none; padding: 8px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600; margin-bottom: 10px;
+    }
+    .modal-msg.err { display: block; background: var(--red-soft); color: #991b1b; border: 1px solid #fca5a5; }
+    .modal-msg.ok { display: block; background: var(--green-soft); color: #166534; border: 1px solid #86efac; }
+
+    /* ================= NOC WORKSPACE (3 PANELS + KPI) ================= */
+    .kpi-strip {
+      max-width: 1520px; width: 100%; margin: 12px auto 0; padding: 0 14px;
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+    }
+    .kpi-strip.hidden { display: none; }
+    .kpi-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
+      box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; position: relative; overflow: hidden;
+    }
+    .kpi-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--teal); }
     .kpi-card.kpi-blue::before { background: var(--blue); }
     .kpi-card.kpi-amber::before { background: var(--amber); }
     .kpi-card.kpi-red::before { background: var(--red); }
@@ -240,699 +391,244 @@
     .kpi-val { font-size: 19px; font-weight: 800; color: var(--text); font-family: var(--font-mono); margin-top: 2px; }
     .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 600; }
     .kpi-ico {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: #f1f5f9;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      flex-shrink: 0;
+      width: 38px; height: 38px; border-radius: 10px; background: #f1f5f9;
+      display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
     }
 
-    /* ================= WORKSPACE GRID ================= */
     .workspace {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 375px minmax(360px, 1.12fr) minmax(350px, 1fr);
-      gap: 14px;
-      padding: 12px 14px 16px;
-      max-width: 1520px;
-      width: 100%;
-      margin: 0 auto;
-      align-items: stretch;
+      flex: 1; display: grid; grid-template-columns: 375px minmax(360px, 1.12fr) minmax(350px, 1fr);
+      gap: 14px; padding: 12px 14px 16px; max-width: 1520px; width: 100%; margin: 0 auto; align-items: stretch;
     }
+    .workspace.hidden { display: none; }
     .workspace.single-mode { grid-template-columns: minmax(320px, 820px); justify-content: center; }
     .workspace.single-pcb { grid-template-columns: minmax(340px, 980px); justify-content: center; }
 
     .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      box-shadow: var(--shadow-md);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      box-shadow: var(--shadow-md); display: flex; flex-direction: column; overflow: hidden;
     }
     .panel.hidden { display: none; }
     .panel-header {
-      background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
-      color: #fff;
-      padding: 10px 14px;
-      font-size: 12.5px;
-      font-weight: 800;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 2px solid var(--teal);
+      background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%); color: #fff;
+      padding: 10px 14px; font-size: 12.5px; font-weight: 800;
+      display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--teal);
     }
     .panel-tag {
-      background: rgba(0, 180, 157, 0.18);
-      border: 1px solid rgba(94, 234, 212, 0.35);
-      color: #5eead4;
-      padding: 2px 9px;
-      border-radius: 99px;
-      font-size: 10.5px;
-      font-family: var(--font-mono);
+      background: rgba(0, 180, 157, 0.18); border: 1px solid rgba(94, 234, 212, 0.35);
+      color: #5eead4; padding: 2px 9px; border-radius: 99px; font-size: 10.5px; font-family: var(--font-mono);
     }
-    .panel-body {
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      flex: 1;
-    }
+    .panel-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
 
-    /* ================= PANEL 1: SMARTPHONE DRIVER APP ================= */
+    /* ================= PHONE APP ================= */
     .phone-frame {
       background: linear-gradient(180deg, #0b1120 0%, #1e293b 100%);
-      border-radius: 30px;
-      padding: 10px;
+      border-radius: 30px; padding: 10px;
       box-shadow: 0 18px 36px rgba(15, 23, 42, 0.28), inset 0 0 0 2px #334155;
-      max-width: 350px;
-      width: 100%;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
+      max-width: 350px; width: 100%; margin: 0 auto; display: flex; flex-direction: column;
     }
     .phone-notch {
-      width: 108px;
-      height: 18px;
-      background: #020617;
-      border-radius: 99px;
-      margin: 2px auto 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 10px;
+      width: 108px; height: 18px; background: #020617; border-radius: 99px;
+      margin: 2px auto 8px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px;
     }
     .notch-cam { width: 7px; height: 7px; border-radius: 50%; background: #1e293b; border: 1px solid #334155; }
     .notch-dot { width: 5px; height: 5px; border-radius: 50%; background: #10b981; }
-
-    .phone-screen {
-      background: #f8fafc;
-      border-radius: 22px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      height: 675px;
-      position: relative;
-    }
+    .phone-screen { background: #f8fafc; border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; height: 675px; }
     .phone-statusbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 6px 14px 4px;
-      font-size: 10.5px;
-      font-weight: 700;
-      color: #0f172a;
-      background: #ffffff;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 14px 4px; font-size: 10.5px; font-weight: 700; color: #0f172a; background: #fff;
     }
     .app-topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 6px 12px 8px;
-      background: #ffffff;
-      border-bottom: 1px solid #e2e8f0;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 12px 8px; background: #fff; border-bottom: 1px solid #e2e8f0;
     }
-    .app-brand {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .app-brand { display: flex; align-items: center; gap: 6px; }
     .app-logo-mark {
       width: 24px; height: 24px; border-radius: 7px;
-      background: linear-gradient(135deg, var(--teal), #0284c7);
-      color: #fff; font-size: 11px; font-weight: 800;
-      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, var(--teal), #0284c7); color: #fff;
+      font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center;
     }
-    .app-logo { font-weight: 800; font-size: 16px; color: var(--bg-navy); letter-spacing: -0.4px; }
+    .app-logo { font-weight: 800; font-size: 16px; color: var(--bg-navy); }
     .app-logo span { color: var(--teal); }
     .user-chip {
-      font-size: 10.5px;
-      background: #eff6ff;
-      color: #1e40af;
-      padding: 4px 9px;
-      border-radius: 99px;
-      font-weight: 700;
-      border: 1px solid #bfdbfe;
-      cursor: pointer;
-      font-family: var(--font-sans);
+      font-size: 10px; background: #eff6ff; color: #1e40af; padding: 4px 8px; border-radius: 99px;
+      font-weight: 700; border: 1px solid #bfdbfe; cursor: pointer; font-family: var(--font-sans);
     }
-
-    /* Dynamic Live Pill Banner inside App */
     .app-live-pill {
-      margin: 8px 10px 0;
-      padding: 8px 10px;
-      border-radius: 12px;
-      font-size: 11.2px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      border: 1px solid #86efac;
-      background: #dcfce7;
-      color: #166534;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      margin: 8px 10px 0; padding: 8px 10px; border-radius: 12px; font-size: 11px; font-weight: 800;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      border: 1px solid #86efac; background: #dcfce7; color: #166534;
     }
-
-    .app-scroll-area {
-      flex: 1;
-      overflow-y: auto;
-      padding: 8px 10px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .app-scroll-area::-webkit-scrollbar { width: 4px; }
-    .app-scroll-area::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-
+    .app-scroll-area { flex: 1; overflow-y: auto; padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 8px; }
     .app-tab-pane { display: none; flex-direction: column; gap: 8px; }
     .app-tab-pane.active { display: flex; }
-
-    .app-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 10px 11px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-    }
+    .app-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 11px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); }
     .app-card h4 {
-      font-size: 10.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.45px;
-      color: var(--muted);
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 800;
+      font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.45px; color: var(--muted);
+      margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; font-weight: 800;
     }
-    .mini-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11.5px;
-      padding: 3px 0;
-      border-bottom: 1px dashed #f1f5f9;
-    }
+    .mini-row { display: flex; justify-content: space-between; align-items: center; font-size: 11.2px; padding: 3px 0; border-bottom: 1px dashed #f1f5f9; }
     .mini-row:last-child { border-bottom: none; }
 
-    /* Interactive Panama City Radar Map SVG */
-    .city-map-wrap {
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid #cbd5e1;
-      background: #0f172a;
-      position: relative;
-    }
-    .city-map-svg { width: 100%; height: 128px; display: block; }
-    .map-pin { cursor: pointer; transition: transform 0.15s; }
-    .map-pin:hover { opacity: 0.9; }
+    .city-map-wrap { border-radius: 12px; overflow: hidden; border: 1px solid #cbd5e1; background: #0f172a; position: relative; }
+    .city-map-svg { width: 100%; height: 124px; display: block; }
+    .map-pin { cursor: pointer; }
     .map-badge-overlay {
-      position: absolute;
-      top: 7px;
-      left: 8px;
-      background: rgba(15, 23, 42, 0.86);
-      backdrop-filter: blur(6px);
-      color: #f8fafc;
-      font-size: 9.8px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 99px;
-      border: 1px solid rgba(94, 234, 212, 0.35);
+      position: absolute; top: 7px; left: 8px; background: rgba(15, 23, 42, 0.86); color: #f8fafc;
+      font-size: 9.5px; font-weight: 700; padding: 3px 8px; border-radius: 99px; border: 1px solid rgba(94, 234, 212, 0.35);
     }
 
     .app-input, .app-select {
-      width: 100%;
-      padding: 6px 8px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      font-size: 11.5px;
-      font-family: var(--font-sans);
-      color: var(--text);
-      background: #f8fafc;
+      width: 100%; padding: 6px 8px; border-radius: 8px; border: 1px solid #cbd5e1;
+      font-size: 11.2px; font-family: var(--font-sans); color: var(--text); background: #f8fafc;
     }
     .btn-app {
-      width: 100%;
-      border: none;
-      border-radius: 10px;
-      padding: 9px 10px;
-      font-weight: 800;
-      font-size: 11.8px;
-      cursor: pointer;
-      font-family: var(--font-sans);
-      transition: all 0.15s ease;
+      width: 100%; border: none; border-radius: 10px; padding: 8px 10px;
+      font-weight: 800; font-size: 11.5px; cursor: pointer; font-family: var(--font-sans);
     }
     .btn-app:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-app.teal { background: linear-gradient(135deg, var(--teal), var(--teal-dark)); color: #fff; box-shadow: 0 3px 10px rgba(0, 180, 157, 0.28); }
+    .btn-app.teal { background: linear-gradient(135deg, var(--teal), var(--teal-dark)); color: #fff; }
     .btn-app.blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; }
     .btn-app.outline { background: #fff; border: 1.5px solid var(--bg-navy); color: var(--bg-navy); }
 
-    /* PanaPass Digital Pass Card */
     .panapass-card {
       background: linear-gradient(135deg, #091428 0%, #132c52 55%, #075985 100%);
-      border-radius: 15px;
-      padding: 12px;
-      color: #fff;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 8px 20px rgba(9, 20, 40, 0.25);
+      border-radius: 15px; padding: 12px; color: #fff; position: relative; overflow: hidden;
     }
-    .panapass-card::after {
-      content: "";
-      position: absolute;
-      right: -25px; top: -25px;
-      width: 95px; height: 95px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(0, 180, 157, 0.35), transparent 70%);
-    }
-    .pass-top { display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #7dd3fc; font-weight: 700; letter-spacing: 0.5px; }
-    .pass-plate { font-family: var(--font-mono); font-size: 17px; font-weight: 800; margin: 6px 0 2px; letter-spacing: 0.6px; }
+    .pass-top { display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #7dd3fc; font-weight: 700; }
+    .pass-plate { font-family: var(--font-mono); font-size: 17px; font-weight: 800; margin: 5px 0 2px; }
     .pass-sub { font-size: 11px; color: #cbd5e1; }
-    .pass-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.14); font-size: 10.5px; }
+    .pass-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,0.14); font-size: 10.5px; }
 
-    .qr-panel {
-      background: #ffffff;
-      border: 1.5px dashed var(--teal);
-      border-radius: 14px;
-      padding: 10px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .qr-svg {
-      width: 82px;
-      height: 82px;
-      flex-shrink: 0;
-      background: #fff;
-      padding: 4px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-    }
+    .qr-panel { background: #fff; border: 1.5px dashed var(--teal); border-radius: 14px; padding: 9px; display: flex; align-items: center; gap: 9px; }
+    .qr-svg { width: 82px; height: 82px; flex-shrink: 0; background: #fff; padding: 4px; border-radius: 8px; border: 1px solid #cbd5e1; }
 
-    /* Virtual Payment Card & Ledger */
-    .visa-card {
-      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #0f172a 100%);
-      color: #fff;
-      border-radius: 14px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .ledger-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 7px 8px;
-      border-radius: 9px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      font-size: 11px;
-    }
+    .visa-card { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #0f172a 100%); color: #fff; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 5px; }
+    .ledger-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; border-radius: 9px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 10.8px; }
     .ledger-amt { font-family: var(--font-mono); font-weight: 800; }
 
-    /* Bottom Navigation Bar inside Phone */
-    .app-bottom-nav {
-      background: #ffffff;
-      border-top: 1px solid #e2e8f0;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 5px 4px 6px;
-    }
+    .app-bottom-nav { background: #fff; border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(4, 1fr); padding: 5px 4px 6px; }
     .nav-tab {
-      border: none;
-      background: transparent;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      font-size: 10px;
-      font-weight: 700;
-      color: #64748b;
-      cursor: pointer;
-      padding: 3px 2px;
-      border-radius: 8px;
-      font-family: var(--font-sans);
+      border: none; background: transparent; display: flex; flex-direction: column; align-items: center;
+      gap: 2px; font-size: 10px; font-weight: 700; color: #64748b; cursor: pointer; padding: 3px 2px; border-radius: 8px;
     }
     .nav-tab span.ico { font-size: 15px; line-height: 1; }
     .nav-tab.active { color: var(--teal-dark); background: var(--teal-soft); }
 
     .mobile-only-bar { display: none; flex-direction: column; gap: 6px; margin-top: 6px; }
     .install-pwa-btn {
-      display: none;
-      width: 100%;
-      background: linear-gradient(135deg, var(--teal), var(--blue));
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 9px;
-      font-weight: 800;
-      font-size: 12px;
-      cursor: pointer;
+      display: none; width: 100%; background: linear-gradient(135deg, var(--teal), var(--blue));
+      color: #fff; border: none; border-radius: 10px; padding: 9px; font-weight: 800; font-size: 12px; cursor: pointer;
     }
     .install-pwa-btn.visible { display: block; }
 
-    /* Standalone Mobile Mode */
     body.mobile-pwa { background: #0f172a; }
-    body.mobile-pwa header,
-    body.mobile-pwa .kpi-strip { display: none; }
-    body.mobile-pwa .workspace { display: block; padding: 0; max-width: 460px; margin: 0 auto; }
+    body.mobile-pwa header, body.mobile-pwa .kpi-strip, body.mobile-pwa .landing-view { display: none !important; }
+    body.mobile-pwa .workspace { display: block !important; padding: 0; max-width: 460px; margin: 0 auto; }
     body.mobile-pwa #panel-app { border: none; border-radius: 0; box-shadow: none; background: #f8fafc; min-height: 100vh; }
     body.mobile-pwa #panel-app .panel-header { display: none; }
     body.mobile-pwa #panel-app .panel-body { padding: 0; }
-    body.mobile-pwa .phone-frame {
-      background: transparent; border-radius: 0; padding: 0; box-shadow: none; max-width: 100%; min-height: 100vh;
-    }
+    body.mobile-pwa .phone-frame { background: transparent; border-radius: 0; padding: 0; box-shadow: none; max-width: 100%; min-height: 100vh; }
     body.mobile-pwa .phone-notch { display: none; }
     body.mobile-pwa .phone-screen { border-radius: 0; height: 100vh; }
     body.mobile-pwa .mobile-only-bar { display: flex; }
 
-    /* ================= PANEL 2: PHYSICAL BAY + OSCILLOSCOPE + PCB ================= */
-    .bay-scene {
-      background: linear-gradient(180deg, #0b1324 0%, #16223b 100%);
-      border-radius: 12px;
-      padding: 10px 12px;
-      color: #fff;
-      border: 1px solid #263859;
-    }
-    .bay-top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      gap: 6px;
-    }
-    .bay-title { font-size: 11px; font-weight: 800; color: #94a3b8; letter-spacing: 0.5px; }
-    .bay-lamp {
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 3px 10px;
-      border-radius: 99px;
-      color: #fff;
-      font-family: var(--font-mono);
-    }
+    /* ================= HARDWARE & CAD ================= */
+    .bay-scene { background: linear-gradient(180deg, #0b1324 0%, #16223b 100%); border-radius: 12px; padding: 10px 12px; color: #fff; border: 1px solid #263859; }
+    .bay-top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; }
+    .bay-title { font-size: 11px; font-weight: 800; color: #94a3b8; }
+    .bay-lamp { font-size: 10.2px; font-weight: 800; padding: 3px 10px; border-radius: 99px; color: #fff; font-family: var(--font-mono); }
 
     .parking-slot-graphic {
-      position: relative;
-      height: 142px;
+      position: relative; height: 142px;
       background: linear-gradient(180deg, #101b33 0%, #1e293b 74%, #334155 74%, #1e293b 100%);
-      border: 1px solid #334155;
-      border-radius: 10px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      padding-bottom: 12px;
+      border: 1px solid #334155; border-radius: 10px; overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 12px;
     }
-    .ceiling-beam {
-      position: absolute;
-      top: 0; left: 0; right: 0; height: 10px;
-      background: #0f172a; border-bottom: 1px solid #475569;
-    }
+    .ceiling-beam { position: absolute; top: 0; left: 0; right: 0; height: 10px; background: #0f172a; border-bottom: 1px solid #475569; }
     .ceiling-sensor {
-      position: absolute;
-      top: 10px;
-      background: #0284c7;
-      color: #fff;
-      font-size: 10px;
-      font-weight: 800;
-      font-family: var(--font-mono);
-      padding: 3px 10px;
-      border-radius: 0 0 8px 8px;
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.45);
-      z-index: 2;
+      position: absolute; top: 10px; background: #0284c7; color: #fff; font-size: 10px; font-weight: 800;
+      font-family: var(--font-mono); padding: 3px 10px; border-radius: 0 0 8px 8px; z-index: 2;
     }
     .ultra-cone {
-      position: absolute;
-      top: 30px;
-      width: 110px;
-      height: 75px;
+      position: absolute; top: 30px; width: 110px; height: 75px;
       background: radial-gradient(ellipse at top, rgba(56, 189, 248, 0.32), transparent 72%);
-      clip-path: polygon(44% 0%, 56% 0%, 100% 100%, 0% 100%);
-      animation: sonicPulse 1.4s infinite;
+      clip-path: polygon(44% 0%, 56% 0%, 100% 100%, 0% 100%); animation: sonicPulse 1.4s infinite;
     }
-    @keyframes sonicPulse {
-      0%, 100% { opacity: 0.85; }
-      50% { opacity: 0.25; }
-    }
-    .car-graphic {
-      width: 185px;
-      height: 62px;
-      position: relative;
-      transition: all 0.25s ease;
-      z-index: 3;
-      margin-bottom: 4px;
-    }
+    @keyframes sonicPulse { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.25; } }
+    .car-graphic { width: 185px; height: 62px; position: relative; transition: all 0.25s ease; z-index: 3; margin-bottom: 4px; }
     .car-graphic.hidden { opacity: 0; transform: translateX(48px); pointer-events: none; }
     .car-plate-tag {
-      position: absolute;
-      top: 22px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      font-weight: 800;
-      color: #fff;
-      background: rgba(15, 23, 42, 0.72);
-      padding: 1px 6px;
-      border-radius: 4px;
-      white-space: nowrap;
+      position: absolute; top: 22px; left: 50%; transform: translateX(-50%); font-family: var(--font-mono);
+      font-size: 9.5px; font-weight: 800; color: #fff; background: rgba(15, 23, 42, 0.72); padding: 1px 6px; border-radius: 4px; white-space: nowrap;
     }
     .ground-sensor {
-      position: absolute;
-      bottom: 4px;
-      width: 145px;
-      height: 11px;
-      border-radius: 4px;
-      background: #475569;
-      border: 1px solid #64748b;
-      text-align: center;
-      font-size: 8.5px;
-      font-weight: 800;
-      font-family: var(--font-mono);
-      line-height: 9px;
-      color: #cbd5e1;
+      position: absolute; bottom: 4px; width: 145px; height: 11px; border-radius: 4px;
+      background: #475569; border: 1px solid #64748b; text-align: center;
+      font-size: 8.5px; font-weight: 800; font-family: var(--font-mono); line-height: 9px; color: #cbd5e1;
     }
-    .ground-sensor.active {
-      background: #0d9488;
-      border-color: #5eead4;
-      color: #fff;
-      box-shadow: 0 0 12px rgba(20, 184, 166, 0.8);
-    }
+    .ground-sensor.active { background: #0d9488; border-color: #5eead4; color: #fff; box-shadow: 0 0 12px rgba(20, 184, 166, 0.8); }
 
-    /* Live Oscilloscope Canvas */
-    .scope-box {
-      background: #060b16;
-      border: 1px solid #1e293b;
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
-    .scope-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 10.5px;
-      color: #94a3b8;
-      font-family: var(--font-mono);
-      margin-bottom: 5px;
-    }
-    .scope-canvas {
-      width: 100%;
-      height: 74px;
-      display: block;
-      border-radius: 6px;
-      background: #020617;
-    }
+    .scope-box { background: #060b16; border: 1px solid #1e293b; border-radius: 10px; padding: 8px 10px; }
+    .scope-head { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: #94a3b8; font-family: var(--font-mono); margin-bottom: 5px; }
+    .scope-canvas { width: 100%; height: 74px; display: block; border-radius: 6px; background: #020617; }
 
-    /* PCB Board Twin */
-    .pcb-board {
-      background: linear-gradient(135deg, #063b2d 0%, #064e3b 100%);
-      border: 2px solid #10b981;
-      border-radius: 11px;
-      padding: 9px 11px;
-      color: #d1fae5;
-      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.35);
-    }
-    .pcb-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10.5px;
-      font-family: var(--font-mono);
-      margin-bottom: 7px;
-      color: #a7f3d0;
-    }
-    .pcb-chips {
-      display: flex;
-      gap: 5px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-    .chip-tag {
-      font-size: 9px;
-      font-family: var(--font-mono);
-      background: rgba(2, 6, 23, 0.5);
-      border: 1px solid rgba(167, 243, 208, 0.25);
-      padding: 2px 6px;
-      border-radius: 4px;
-      color: #ecfdf5;
-    }
-    .pcb-leds {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      text-align: center;
-    }
-    .led-unit {
-      background: rgba(0, 0, 0, 0.28);
-      border-radius: 8px;
-      padding: 5px 2px;
-      font-size: 9.5px;
-      font-family: var(--font-mono);
-    }
-    .led-bulb {
-      width: 15px; height: 15px; border-radius: 50%; margin: 0 auto 3px;
-      background: #1e293b; border: 1.5px solid #475569; transition: all 0.2s;
-    }
+    .pcb-board { background: linear-gradient(135deg, #063b2d 0%, #064e3b 100%); border: 2px solid #10b981; border-radius: 11px; padding: 9px 11px; color: #d1fae5; }
+    .pcb-label { display: flex; justify-content: space-between; font-size: 10.5px; font-family: var(--font-mono); margin-bottom: 7px; color: #a7f3d0; }
+    .pcb-chips { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+    .chip-tag { font-size: 9px; font-family: var(--font-mono); background: rgba(2, 6, 23, 0.5); border: 1px solid rgba(167, 243, 208, 0.25); padding: 2px 6px; border-radius: 4px; }
+    .pcb-leds { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; text-align: center; }
+    .led-unit { background: rgba(0, 0, 0, 0.28); border-radius: 8px; padding: 5px 2px; font-size: 9.5px; font-family: var(--font-mono); }
+    .led-bulb { width: 15px; height: 15px; border-radius: 50%; margin: 0 auto 3px; background: #1e293b; border: 1.5px solid #475569; }
     .led-bulb.on-green { background: #22c55e; box-shadow: 0 0 12px #22c55e; border-color: #bbf7d0; }
     .led-bulb.on-blue { background: #3b82f6; box-shadow: 0 0 12px #3b82f6; border-color: #bfdbfe; }
     .led-bulb.on-red { background: #ef4444; box-shadow: 0 0 12px #ef4444; border-color: #fecaca; }
     .led-bulb.on-amber { background: #f59e0b; box-shadow: 0 0 12px #f59e0b; border-color: #fde68a; }
 
-    .debounce-bar {
-      display: none;
-      background: #fef3c7;
-      border: 1px solid #f59e0b;
-      color: #92400e;
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      text-align: center;
-    }
+    .debounce-bar { display: none; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; text-align: center; }
     .debounce-bar.active { display: block; }
-
     .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
     .ctrl-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 9px; padding: 7px 9px; }
     .ctrl-box.full { grid-column: 1 / -1; }
-    .ctrl-head {
-      display: flex; justify-content: space-between;
-      font-size: 10.5px; font-weight: 700; color: #0f172a; margin-bottom: 4px;
-    }
+    .ctrl-head { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
     input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
-    .toggle-btn {
-      width: 100%; border: none; border-radius: 7px; padding: 6px;
-      font-weight: 700; font-size: 11px; cursor: pointer; font-family: var(--font-sans);
-    }
+    .toggle-btn { width: 100%; border: none; border-radius: 7px; padding: 6px; font-weight: 700; font-size: 11px; cursor: pointer; }
     .t-off { background: #e2e8f0; color: #334155; }
     .t-on { background: #0f172a; color: #fff; }
     .t-fault { background: var(--red); color: #fff; }
 
-    /* ================= PANEL 3: CAD FLOORPLAN + CLOUD NOC ================= */
-    .cad-map-card {
-      background: #060d1b;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      padding: 10px;
-      color: #e2e8f0;
-    }
-    .cad-map-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: #7dd3fc;
-    }
-    .cad-svg {
-      width: 100%;
-      height: 175px;
-      display: block;
-      border-radius: 8px;
-      background: radial-gradient(circle at center, #0c1930 0%, #050a14 100%);
-      border: 1px solid #1e3a5f;
-    }
-    .cad-bay { cursor: pointer; transition: opacity 0.15s; }
-    .cad-bay:hover { opacity: 0.85; }
-    .route-dash {
-      stroke-dasharray: 6 5;
-      animation: dashMove 1s linear infinite;
-    }
-    @keyframes dashMove {
-      to { stroke-dashoffset: -22; }
-    }
+    .cad-map-card { background: #060d1b; border: 1px solid #1e293b; border-radius: 12px; padding: 10px; color: #e2e8f0; }
+    .cad-map-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; margin-bottom: 6px; color: #7dd3fc; }
+    .cad-svg { width: 100%; height: 175px; display: block; border-radius: 8px; background: radial-gradient(circle at center, #0c1930 0%, #050a14 100%); border: 1px solid #1e3a5f; }
+    .cad-bay { cursor: pointer; }
+    .route-dash { stroke-dasharray: 6 5; animation: dashMove 1s linear infinite; }
+    @keyframes dashMove { to { stroke-dashoffset: -22; } }
 
-    .noc-subtabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: #f1f5f9;
-      padding: 4px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-    }
-    .noc-subtab {
-      border: none;
-      background: transparent;
-      padding: 6px;
-      border-radius: 7px;
-      font-size: 11.2px;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-      font-family: var(--font-sans);
-    }
-    .noc-subtab.active { background: #ffffff; color: #0f172a; box-shadow: var(--shadow-sm); }
-
+    .noc-subtabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f1f5f9; padding: 4px; border-radius: 9px; border: 1px solid var(--border); }
+    .noc-subtab { border: none; background: transparent; padding: 6px; border-radius: 7px; font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer; }
+    .noc-subtab.active { background: #fff; color: #0f172a; box-shadow: var(--shadow-sm); }
     .noc-pane { display: none; flex-direction: column; gap: 9px; flex: 1; }
     .noc-pane.active { display: flex; }
 
     .db-table { width: 100%; border-collapse: collapse; font-size: 11.2px; }
-    .db-table th {
-      background: #0f172a; color: #fff; text-align: left; padding: 6px 8px;
-      font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.3px;
-    }
+    .db-table th { background: #0f172a; color: #fff; text-align: left; padding: 6px 8px; font-size: 10.5px; text-transform: uppercase; }
     .db-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); }
     .db-table tr.highlight { background: #f0fdfa; font-weight: 700; }
 
-    .pill {
-      display: inline-block; padding: 2px 7px; border-radius: 99px;
-      font-size: 9.5px; font-weight: 800; color: #fff; font-family: var(--font-mono);
-    }
+    .pill { display: inline-block; padding: 2px 7px; border-radius: 99px; font-size: 9.5px; font-weight: 800; color: #fff; font-family: var(--font-mono); }
     .pill-green { background: var(--green); }
     .pill-teal { background: var(--teal-dark); }
     .pill-blue { background: var(--blue); }
     .pill-red { background: var(--red); }
     .pill-amber { background: var(--amber); }
 
-    .admin-box {
-      border-radius: 10px;
-      padding: 9px 11px;
-      font-size: 11.5px;
-      border: 1px solid var(--border);
-      line-height: 1.4;
-    }
+    .admin-box { border-radius: 10px; padding: 9px 11px; font-size: 11.5px; border: 1px solid var(--border); line-height: 1.4; }
     .admin-box.alert-ok { background: #f0fdf4; border-color: #86efac; color: #166534; }
     .admin-box.alert-red { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
     .admin-box.alert-amber { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
 
     .serial-log {
-      background: #060b16;
-      color: #cbd5e1;
-      font-family: var(--font-mono);
-      font-size: 10.2px;
-      border-radius: 10px;
-      padding: 9px;
-      height: 225px;
-      overflow-y: auto;
-      line-height: 1.45;
-      border: 1px solid #1e293b;
+      background: #060b16; color: #cbd5e1; font-family: var(--font-mono); font-size: 10.2px;
+      border-radius: 10px; padding: 9px; height: 225px; overflow-y: auto; line-height: 1.45; border: 1px solid #1e293b;
     }
     .log-entry { margin-bottom: 7px; padding-bottom: 6px; border-bottom: 1px dashed #1e293b; }
     .log-time { color: #38bdf8; }
@@ -942,59 +638,232 @@
     @media (max-width: 1180px) {
       .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .workspace { grid-template-columns: 1fr; }
+      .hero-grid, .cad-showcase, .pricing-grid { grid-template-columns: 1fr; }
+      .steps-grid { grid-template-columns: 1fr 1fr; }
     }
     @media (max-width: 600px) {
-      .kpi-strip { grid-template-columns: 1fr; }
+      .kpi-strip, .steps-grid, .cad-spec-list { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <header>
     <div class="header-top">
-      <div class="brand">
+      <div class="brand" onclick="setViewMode('home')">
         <div class="brand-logo">MS</div>
         <div class="brand-info">
-          <h1>MySpot Smart Parking OS <span class="ver-pill">v3.0 CAD • NOC</span></h1>
-          <p>Panamá (PanaPass ENA) • Gemelo Digital CAD + Red RS-485 + Cloud Firestore</p>
+          <h1>MySpot Panamá <span class="ver-pill">SaaS • CAD • NOC</span></h1>
+          <p>Estacionamiento Inteligente sin Filas • Integración PanaPass (ENA) • Cloud Firestore</p>
         </div>
       </div>
 
       <div class="header-actions">
         <span id="noc-clock" class="noc-clock">PTY --:--:--</span>
         <span id="cloud-pill" class="status-pill"><span class="pulse-dot"></span> Conectando Firestore...</span>
-        <button class="view-btn" onclick="switchRoomPrompt()">🔑 Sala Privada</button>
-        <button class="view-btn" onclick="copyPhoneLink()">📱 Link Celular</button>
-        <button class="view-btn" onclick="exportCSV()">📥 Exportar CSV</button>
+        <button id="btn-header-auth" class="auth-nav-btn" onclick="openAuthModal('auto')">👤 Iniciar Sesión / Gmail</button>
+        <button class="view-btn" onclick="switchRoomPrompt()">🔑 Sala</button>
+        <button class="view-btn" onclick="copyPhoneLink()">📱 Link App</button>
+        <button class="view-btn" onclick="exportCSV()">📥 CSV</button>
       </div>
     </div>
 
     <div class="toolbar-row">
       <div class="view-tabs">
-        <button class="view-btn active" id="tab-all" onclick="setViewMode('all')">Vista Completa NOC (3 Paneles)</button>
+        <button class="view-btn active" id="tab-home" onclick="setViewMode('home')">🏠 Producto &amp; Planes</button>
+        <button class="view-btn" id="tab-all" onclick="setViewMode('all')">🖥️ Centro CAD / NOC (3 Paneles)</button>
         <button class="view-btn" id="tab-app" onclick="setViewMode('app')">📱 App Conductor</button>
         <button class="view-btn" id="tab-pcb" onclick="setViewMode('pcb')">🔌 Hardware &amp; PCB</button>
         <button class="view-btn" id="tab-db" onclick="setViewMode('db')">🗺 Plano CAD &amp; Cloud</button>
       </div>
 
-      <div class="demo-presets">
-        <span>Simular Escenario:</span>
+      <div id="demo-presets-bar" class="demo-presets hidden">
+        <span>Simular:</span>
         <button class="preset-btn p-green" onclick="applyPreset('free')">a. Libre</button>
         <button class="preset-btn p-blue" onclick="applyPreset('valid')">b+c. Válido</button>
         <button class="preset-btn p-red" onclick="applyPreset('penalty')">b+d. Multa $15</button>
         <button class="preset-btn p-amber" onclick="applyPreset('fail_ea')">e.a</button>
         <button class="preset-btn p-amber" onclick="applyPreset('fail_eb')">e.b</button>
         <button class="preset-btn p-dark" onclick="applyPreset('fail_ec')">e.c</button>
-        <button class="preset-btn" style="background:#0f766e; border:1px solid #5eead4;" onclick="resetDemo()">↺ Reiniciar ($0)</button>
+        <button class="preset-btn" style="background:#0f766e; border:1px solid #5eead4;" onclick="resetDemo()">↺ Reiniciar</button>
       </div>
     </div>
   </header>
 
-  <!-- KPI TELEMETRY RIBBON -->
-  <section class="kpi-strip">
+  <!-- ==================== VIEW 0: COMMERCIAL SAAS WEBSITE ==================== -->
+  <main id="landing-view" class="landing-view active">
+    <section class="hero-section">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-badge">🇵🇦 Estacionamientos Inteligentes en Ciudad de Panamá</div>
+          <h2 class="hero-title">Estaciona sin hacer filas y con <span>bahía reservada en vivo.</span></h2>
+          <p class="hero-desc">
+            Encuentra espacios disponibles en un radio de <strong>1 km</strong> en Calle 50, Punta Pacífica o Casco Antiguo.
+            Reserva en 1 clic, ingresa con tu <strong>Tag PanaPass (ENA)</strong> o QR dinámico y paga automáticamente con tu suscripción mensual.
+          </p>
+          <div class="hero-ctas">
+            <button class="btn-cta-primary" onclick="document.getElementById('pricing-section').scrollIntoView()">Ver Planes desde $9.99/mes</button>
+            <button class="btn-cta-secondary" onclick="setViewMode('all')">🚀 Abrir Simulador CAD / NOC</button>
+            <button class="btn-cta-secondary" onclick="openAuthModal('register')">👤 Crear Cuenta / Vincular Gmail</button>
+          </div>
+          <div class="hero-metrics">
+            <div class="hero-metric"><strong>&lt; 200 ms</strong><span>Sync Cloud Firestore</span></div>
+            <div class="hero-metric"><strong>1.0 km</strong><span>Búsqueda Inteligente</span></div>
+            <div class="hero-metric"><strong>0 filas</strong><span>Acceso PanaPass / QR</span></div>
+          </div>
+        </div>
+
+        <div class="hero-live-card">
+          <div class="hero-live-head">
+            <span>📡 TELEMETRÍA EN VIVO • BAHÍA #14</span>
+            <span id="hero-bay-pill" class="pill pill-green">AVAILABLE</span>
+          </div>
+          <div class="hero-live-row"><span style="color:#94a3b8;">Local Principal:</span><strong>Torre Central • Calle 50</strong></div>
+          <div class="hero-live-row"><span style="color:#94a3b8;">Conductor Activo:</span><strong id="hero-user-lbl">Henry Solis</strong></div>
+          <div class="hero-live-row"><span style="color:#94a3b8;">Suscripción:</span><strong id="hero-plan-lbl" style="color:#5eead4;">Plan Pro Panamá ($29.99/mes)</strong></div>
+          <div class="hero-live-row"><span style="color:#94a3b8;">Correo / Gmail:</span><strong id="hero-email-lbl">henry.solis@gmail.com</strong></div>
+          <div class="hero-live-row" style="border:none;"><span style="color:#94a3b8;">Lectura Sensor S1:</span><strong id="hero-dist-lbl" style="font-family:var(--font-mono);">232 cm • 4.55V OK</strong></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
+            <button class="btn-cta-primary" style="padding:9px; font-size:12px;" onclick="setViewMode('app')">📱 Abrir App Conductor</button>
+            <button class="btn-cta-secondary" style="padding:9px; font-size:12px;" onclick="openAuthModal('account')">🔗 Vincular Gmail</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="trust-bar">
+      <span>🚗 Compatible con PanaPass (ENA)</span>
+      <span>💳 Visa • Mastercard • Yappy • Clave</span>
+      <span>☁️ Google Firebase Auth &amp; Firestore</span>
+      <span>🔌 PCB Industrial EasyEDA + RS-485</span>
+    </div>
+
+    <section class="section-wrap">
+      <div class="section-head">
+        <div class="section-kicker">Cómo Funciona MySpot</div>
+        <h2 class="section-title">De buscar estacionamiento a entrar directo en 4 pasos</h2>
+        <p class="section-sub">Diseñado para eliminar embotellamientos en entrada y taquillas de pago en centros comerciales y edificios corporativos.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <h3>Regístrate &amp; Vincula Gmail</h3>
+          <p>Crea tu cuenta con correo o Google Gmail, registra tu placa y asocia tu Tag PanaPass (ENA) junto con tu suscripción.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <h3>Busca en Radio 1 km</h3>
+          <p>Elige tu destino (Calle 50, Multiplaza, Casco) y franja horaria. El sistema aparta tu bahía disponible al instante.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <h3>Acceso Automático QR/ENA</h3>
+          <p>La pluma lee tu código QR dinámico o tag RFID y te muestra la ruta exacta hasta tu plaza asignada (#14).</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">04</div>
+          <h3>Sensor Dual &amp; Salida Libre</h3>
+          <p>Sensores S1 (techo) y S2 (suelo) confirman tu llegada con luz Azul. Al salir, no pasas por caja: se descuenta de tu plan.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing-section" class="pricing-section">
+      <div class="section-wrap">
+        <div class="section-head">
+          <div class="section-kicker">Planes y Suscripciones</div>
+          <h2 class="section-title">Elige el plan ideal para conducir en Panamá</h2>
+          <p class="section-sub">Activa tu suscripción al instante con Tarjeta Visa/Mastercard, Yappy o Clave. Se refleja en vivo en tu App MySpot.</p>
+          <div class="billing-toggle">
+            <button id="bill-monthly" class="billing-btn active" onclick="setBillingCycle('monthly')">Pago Mensual</button>
+            <button id="bill-annual" class="billing-btn" onclick="setBillingCycle('annual')">Anual (Ahorra 20%)</button>
+          </div>
+        </div>
+
+        <div class="pricing-grid">
+          <div class="price-card">
+            <div>
+              <div class="plan-name">Plan Urbano</div>
+              <div class="plan-desc">Ideal para trámites y visitas ocasionales en la ciudad.</div>
+              <div id="price-urbano" class="plan-price">$9.99 <small>/mes</small></div>
+              <ul class="plan-features">
+                <li>✔ Hasta 15 horas mensuales incluidas</li>
+                <li>✔ Búsqueda en radio de 1 km</li>
+                <li>✔ Pase QR dinámico de entrada sin taquilla</li>
+                <li>✔ Notificaciones de estado en tiempo real</li>
+              </ul>
+            </div>
+            <button class="plan-btn outline" onclick="openCheckout('urbano')">Suscribirme al Urbano →</button>
+          </div>
+
+          <div class="price-card featured">
+            <div class="pop-tag">⭐ MÁS POPULAR PANAMÁ</div>
+            <div>
+              <div class="plan-name">Plan Pro Panamá</div>
+              <div class="plan-desc">Estacionamiento ilimitado y acceso directo con tu PanaPass ENA.</div>
+              <div id="price-pro" class="plan-price">$29.99 <small>/mes</small></div>
+              <ul class="plan-features">
+                <li>✔ Horas ilimitadas en Calle 50, Multiplaza y Casco</li>
+                <li>✔ Vinculación directa con Tag PanaPass (ENA)</li>
+                <li>✔ Reserva prioritaria de bahía + guía indoor</li>
+                <li>✔ 0% comisiones de taquilla y alertas instantáneas</li>
+              </ul>
+            </div>
+            <button class="plan-btn primary" onclick="openCheckout('pro')">Contratar Plan Pro →</button>
+          </div>
+
+          <div class="price-card">
+            <div>
+              <div class="plan-name">Flota Corporativa</div>
+              <div class="plan-desc">Para empresas y ejecutivos con múltiples vehículos.</div>
+              <div id="price-corp" class="plan-price">$89.99 <small>/mes</small></div>
+              <ul class="plan-features">
+                <li>✔ Hasta 5 placas y tags PanaPass vinculados</li>
+                <li>✔ Acceso al Centro NOC CAD multi-bahía</li>
+                <li>✔ Facturación empresarial con desglose ITBMS 7%</li>
+                <li>✔ Exportación CSV de auditoría y alertas RS-485</li>
+              </ul>
+            </div>
+            <button class="plan-btn outline" onclick="openCheckout('corp')">Contratar Flota →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-wrap">
+      <div class="cad-showcase">
+        <div>
+          <div class="hero-badge">🔧 Ingeniería Hardware &amp; CAD Propia</div>
+          <h2 style="font-size:25px; font-weight:800; margin-bottom:10px;">Arquitectura electrónica anti-fallos (Fail-Proof)</h2>
+          <p style="font-size:13.5px; color:#cbd5e1; line-height:1.6;">
+            Cada bahía integra un nodo PCB diseñado en EasyEDA (80×60 mm) con doble sensor redundante y bus industrial RS-485 para garantizar que nunca se marque una plaza falsa en la nube.
+          </p>
+          <div class="cad-spec-list">
+            <div class="cad-spec-item"><strong>Dual Sensado S1 + S2</strong>Ultrasónico cenital HC-SR04 + sensor de piso E18/QMC5883L con debounce 3s.</div>
+            <div class="cad-spec-item"><strong>3 Fallos Fail-Proof</strong>Autodiagnóstico e.a (falso libre), e.b (falso ocupado) y e.c (corte V_OK).</div>
+            <div class="cad-spec-item"><strong>Red Bus MAX485</strong>Transmisión diferencial hacia servidor central y Cloud Firestore.</div>
+            <div class="cad-spec-item"><strong>BOM Optimizado</strong>Desde ~$9.32 USD/bahía en lote piloto 50+ unidades (JLCPCB + LCSC).</div>
+          </div>
+        </div>
+        <div style="text-align:center; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); border-radius:16px; padding:22px;">
+          <div style="font-size:42px; margin-bottom:8px;">🖥️</div>
+          <h3 style="font-size:17px; font-weight:800; margin-bottom:8px;">Prueba el Centro CAD en Vivo</h3>
+          <p style="font-size:12.5px; color:#94a3b8; margin-bottom:16px;">Simula sensores físicos, multas de $15.00 USD, fallas Fail-Proof y observa la actualización desde tu propio celular.</p>
+          <button class="btn-cta-primary" style="width:100%;" onclick="setViewMode('all')">Abrir Simulador CAD (3 Paneles) →</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <strong>MySpot Smart Parking Panamá</strong> • Proyecto Final Herramientas CAD (Prof. Aaron Solis) • Calle 50, Ciudad de Panamá • Sincronizado en tiempo real con Firebase Cloud
+    </footer>
+  </main>
+
+  <!-- ==================== NOC TELEMETRY RIBBON ==================== -->
+  <section id="kpi-strip" class="kpi-strip hidden">
     <div class="kpi-card">
       <div>
         <div class="kpi-label">Ocupación Sótano 1</div>
-        <div id="kpi-occ" class="kpi-val">11 / 16 (69%)</div>
+        <div id="kpi-occ" class="kpi-val">10 / 16 (63%)</div>
         <div id="kpi-occ-sub" class="kpi-sub">Bahía #14 Disponible • Torre Central</div>
       </div>
       <div class="kpi-ico">🅿️</div>
@@ -1028,12 +897,13 @@
     </div>
   </section>
 
-  <main id="workspace" class="workspace">
-    <!-- ==================== PANEL 1: APP CONDUCTOR PANAMA ==================== -->
+  <!-- ==================== WORKSPACE: APP + PCB + CAD NOC ==================== -->
+  <main id="workspace" class="workspace hidden">
+    <!-- PANEL 1: APP CONDUCTOR PANAMA -->
     <section id="panel-app" class="panel">
       <div class="panel-header">
         <span>1. App Móvil Conductor (PWA Panamá)</span>
-        <span class="panel-tag">iOS / Android Ready</span>
+        <span class="panel-tag">Auth &amp; PanaPass</span>
       </div>
       <div class="panel-body">
         <div class="phone-frame">
@@ -1051,16 +921,13 @@
             <div class="app-topbar">
               <div class="app-brand">
                 <div class="app-logo-mark">M</div>
-                <div>
-                  <div class="app-logo">My<span>Spot</span></div>
-                </div>
+                <div class="app-logo">My<span>Spot</span></div>
               </div>
-              <button class="user-chip" onclick="switchAppTab('profile')">
+              <button class="user-chip" onclick="openAuthModal('auto')">
                 <span id="chip-user">Gmail • Henry</span> ▾
               </button>
             </div>
 
-            <!-- Dynamic Island / Live Session Strip -->
             <div id="app-banner" class="app-live-pill">
               <span>🟢 Bahía #14 Disponible</span>
               <span id="app-session-timer" style="font-family:var(--font-mono); font-size:10px;">Torre Central</span>
@@ -1070,10 +937,9 @@
               <!-- TAB 1: EXPLORAR -->
               <div id="app-pane-explore" class="app-tab-pane active">
                 <div class="city-map-wrap">
-                  <div id="map-radius-badge" class="map-badge-overlay">📡 Radio 1.0 km • Área Bancaria</div>
+                  <div id="map-radius-badge" class="map-badge-overlay">📡 Radio 1.0 km • Calle 50</div>
                   <svg class="city-map-svg" viewBox="0 0 320 130">
                     <rect width="320" height="130" fill="#0f172a"/>
-                    <!-- Calles urbanas simuladas de Ciudad de Panamá -->
                     <g stroke="#1e293b" stroke-width="4">
                       <line x1="0" y1="32" x2="320" y2="32"/>
                       <line x1="0" y1="78" x2="320" y2="78"/>
@@ -1082,24 +948,20 @@
                       <line x1="155" y1="0" x2="155" y2="130"/>
                       <line x1="255" y1="0" x2="255" y2="130"/>
                     </g>
-                    <!-- Cinta Costera / Bahía -->
                     <path d="M0 120 Q160 105 320 122 L320 130 L0 130 Z" fill="#0c4a6e" opacity="0.55"/>
-                    <!-- Anillo de 1 km -->
                     <circle id="map-range-ring" cx="155" cy="66" r="54" fill="rgba(0,180,157,0.10)" stroke="#00b49d" stroke-width="1.5" stroke-dasharray="4 3"/>
-                    <!-- Ubicación usuario GPS -->
                     <circle cx="155" cy="66" r="8" fill="rgba(59,130,246,0.3)"/>
                     <circle cx="155" cy="66" r="4" fill="#3b82f6" stroke="#fff" stroke-width="1.5"/>
-                    <!-- Pines de Locales -->
                     <g class="map-pin" onclick="pickDest('calle50')">
-                      <circle id="pin-calle50" cx="176" cy="48" r="7" fill="#16a34a" stroke="#fff" stroke-width="1.5"/>
+                      <circle cx="176" cy="48" r="7" fill="#16a34a" stroke="#fff" stroke-width="1.5"/>
                       <text x="186" y="47" fill="#e2e8f0" font-size="8.5" font-weight="700">Torre Central (320m)</text>
                     </g>
                     <g class="map-pin" onclick="pickDest('multiplaza')">
-                      <circle id="pin-multiplaza" cx="222" cy="82" r="6" fill="#0284c7" stroke="#fff" stroke-width="1.2"/>
+                      <circle cx="222" cy="82" r="6" fill="#0284c7" stroke="#fff" stroke-width="1.2"/>
                       <text x="172" y="96" fill="#94a3b8" font-size="8">Punta Pacífica (480m)</text>
                     </g>
                     <g class="map-pin" onclick="pickDest('casco')">
-                      <circle id="pin-casco" cx="84" cy="94" r="6" fill="#0284c7" stroke="#fff" stroke-width="1.2"/>
+                      <circle cx="84" cy="94" r="6" fill="#0284c7" stroke="#fff" stroke-width="1.2"/>
                       <text x="18" y="90" fill="#94a3b8" font-size="8">Plaza Catedral</text>
                     </g>
                   </svg>
@@ -1125,7 +987,7 @@
                   </div>
                   <div class="mini-row"><span>Local más cercano:</span><strong id="lbl-local-found" style="color:var(--teal-dark)">Torre Central (320 m)</strong></div>
                   <div class="mini-row"><span>Bahía asignada:</span><strong id="app-slot-badge">Bahía #14</strong></div>
-                  <div class="mini-row"><span>Tarifa:</span><strong style="color:var(--green);">Incluida (Suscripción)</strong></div>
+                  <div class="mini-row"><span>Suscripción:</span><strong id="explore-plan-lbl" style="color:var(--green);">Plan Pro Panamá</strong></div>
 
                   <div id="indoor-nav-box" style="display:none; margin-top:7px; background:#eff6ff; border:1px solid #93c5fd; border-radius:10px; padding:7px 9px; font-size:10.8px; color:#1e3a8a;">
                     <strong>🗺️ Ruta Guiada al Espacio #14:</strong><br/>
@@ -1140,7 +1002,7 @@
                 </div>
               </div>
 
-              <!-- TAB 2: MI PASE DIGITAL (PANAPASS + QR) -->
+              <!-- TAB 2: MI PASE DIGITAL -->
               <div id="app-pane-pass" class="app-tab-pane">
                 <div class="panapass-card">
                   <div class="pass-top">
@@ -1151,7 +1013,7 @@
                   <div id="pass-car-lbl" class="pass-sub">Toyota Corolla Gris • Henry Solis</div>
                   <div class="pass-grid">
                     <div><span style="opacity:.7;">Tag PanaPass:</span><br/><strong id="pass-tag-lbl" style="font-family:var(--font-mono);">ENA-9028-4412</strong></div>
-                    <div><span style="opacity:.7;">Bahía / Estado:</span><br/><strong id="pass-bay-lbl">#14 • Disponible</strong></div>
+                    <div><span style="opacity:.7;">Bahía / Estado:</span><br/><strong id="pass-bay-lbl">Bahía #14</strong></div>
                   </div>
                 </div>
 
@@ -1173,31 +1035,34 @@
                 <div class="app-card">
                   <h4><span>Instrucciones de Acceso</span><span style="color:var(--teal-dark);">Sin Taquilla</span></h4>
                   <div style="font-size:11px; color:var(--muted); line-height:1.45;">
-                    1. Acércate a la <strong>Pluma Norte</strong>; el lector lee automáticamente tu tag <strong id="pass-hint-tag">ENA-9028-4412</strong> o tu QR.<br/>
-                    2. Sigue las flechas del plano hasta <strong>Bahía #14</strong> (el semáforo pasará de Verde a Azul).<br/>
-                    3. Al salir, el cobro se procesa automáticamente vía suscripción sin pasar por caja.
+                    1. Acércate a la <strong>Pluma Norte</strong>; el lector lee tu tag <strong id="pass-hint-tag">ENA-9028-4412</strong> o tu QR.<br/>
+                    2. Entra a <strong>Bahía #14</strong> (el semáforo pasará de Verde a Azul).<br/>
+                    3. Al salir, se procesa con tu suscripción sin pasar por caja.
                   </div>
                 </div>
               </div>
 
-              <!-- TAB 3: PAGOS Y MULTAS -->
+              <!-- TAB 3: PAGOS Y SUSCRIPCION -->
               <div id="app-pane-billing" class="app-tab-pane">
                 <div class="visa-card">
                   <div style="display:flex; justify-content:space-between; font-size:10px; opacity:0.8;">
-                    <span>SUSCRIPCIÓN MENSUAL ACTIVA</span>
-                    <span>VISA INFINITE</span>
+                    <span>SUSCRIPCIÓN ACTIVA</span>
+                    <span id="app-pay-method-lbl">VISA INFINITE ••42</span>
                   </div>
-                  <div style="font-family:var(--font-mono); font-size:15px; font-weight:700; letter-spacing:1.2px;">•••• •••• •••• 4242</div>
+                  <div id="app-plan-title" style="font-size:16px; font-weight:800; margin:2px 0;">Plan Pro Panamá</div>
                   <div style="display:flex; justify-content:space-between; align-items:flex-end; font-size:11px; margin-top:4px;">
-                    <span>Plan Pro Panamá ($29.99/mes)</span>
+                    <span id="app-plan-price">$29.99 / mes</span>
                     <strong style="color:#5eead4;">AUTO-DEBIT ✔</strong>
                   </div>
                 </div>
 
                 <div class="app-card">
-                  <h4><span>Resumen de Cargos Extra</span><span style="font-family:var(--font-mono);">USD</span></h4>
-                  <div class="mini-row"><span>Suscripción del mes:</span><strong style="color:var(--green);">Pagada ($29.99)</strong></div>
+                  <h4><span>Resumen &amp; Suscripción</span><span style="font-family:var(--font-mono);">USD</span></h4>
+                  <div class="mini-row"><span>Estado del Plan:</span><strong id="app-plan-status" style="color:var(--green);">Activo</strong></div>
                   <div class="mini-row"><span>Cargos por Multa (Art. d):</span><strong id="app-penalty-total" style="font-family:var(--font-mono);">$0.00 USD</strong></div>
+                  <button class="btn-app teal" style="margin-top:8px; padding:7px;" onclick="setViewMode('home'); setTimeout(()=>document.getElementById('pricing-section').scrollIntoView(), 80);">
+                    💳 Cambiar o Mejorar Plan
+                  </button>
                 </div>
 
                 <div class="app-card">
@@ -1206,68 +1071,63 @@
                 </div>
               </div>
 
-              <!-- TAB 4: PERFIL Y AJUSTES -->
+              <!-- TAB 4: PERFIL, CUENTA Y GMAIL -->
               <div id="app-pane-profile" class="app-tab-pane">
                 <div class="app-card">
                   <h4>
-                    <span>Cuenta &amp; Vehículo Registrado</span>
-                    <span style="color:var(--green);">✔ Activo</span>
+                    <span>Cuenta &amp; Vinculación Gmail</span>
+                    <span id="app-gmail-badge" style="color:var(--green);">✔ Gmail OK</span>
                   </h4>
                   <div class="mini-row"><span>Conductor:</span><strong id="lbl-user-name">Henry Solis</strong></div>
-                  <div class="mini-row"><span>Cuenta:</span><strong id="lbl-user-email" style="font-size:10.8px;">henry.solis@gmail.com</strong></div>
+                  <div class="mini-row"><span>Cuenta:</span><strong id="lbl-user-email" style="font-size:10.5px;">henry.solis@gmail.com</strong></div>
                   <div class="mini-row"><span>Vehículo / Placa:</span><strong id="lbl-user-plate">Toyota Corolla • PA-849201</strong></div>
                   <div class="mini-row"><span>Tag PanaPass:</span><strong id="lbl-user-tag">ENA-9028-4412</strong></div>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px;">
+                    <button class="btn-app blue" style="padding:7px; font-size:10.5px;" onclick="openAuthModal('account')">🔗 Vincular Gmail</button>
+                    <button class="btn-app outline" style="padding:7px; font-size:10.5px;" onclick="openAuthModal('login')">🔐 Otra Cuenta</button>
+                  </div>
                 </div>
 
                 <div class="app-card">
-                  <h4><span>Editar Datos del Conductor</span></h4>
+                  <h4><span>Editar Datos Rápidos</span></h4>
                   <div style="display:flex; flex-direction:column; gap:5px;">
                     <select id="inp-auth" class="app-select">
-                      <option value="Gmail">Registrado con Gmail</option>
-                      <option value="Red Social">Registrado con Red Social</option>
-                      <option value="Email">Registro Directo</option>
+                      <option value="Gmail">Vinculado con Gmail</option>
+                      <option value="Email">Cuenta MySpot Email</option>
+                      <option value="Google OAuth">Google OAuth</option>
                     </select>
                     <input id="inp-name" type="text" class="app-input" placeholder="Nombre completo" value="Henry Solis" />
-                    <input id="inp-email" type="email" class="app-input" placeholder="Correo electrónico" value="henry.solis@gmail.com" />
-                    <input id="inp-car" type="text" class="app-input" placeholder="Modelo y color" value="Toyota Corolla Gris" />
+                    <input id="inp-email" type="email" class="app-input" placeholder="Correo / Gmail" value="henry.solis@gmail.com" />
+                    <input id="inp-car" type="text" class="app-input" placeholder="Auto y color" value="Toyota Corolla Gris" />
                     <input id="inp-plate" type="text" class="app-input" placeholder="Placa" value="PA-849201" />
                     <input id="inp-tag" type="text" class="app-input" placeholder="Tag PanaPass" value="ENA-9028-4412" />
-                    <button class="btn-app teal" onclick="saveProfile()">Guardar Cambios en la Nube</button>
+                    <button class="btn-app teal" onclick="saveProfile()">Guardar en Firestore</button>
                   </div>
                 </div>
 
                 <div class="mobile-only-bar">
-                  <button id="btn-install-pwa" class="install-pwa-btn" onclick="installPWA()">📲 Instalar App MySpot en mi Celular</button>
-                  <div id="mobile-cloud-status" style="text-align:center; font-size:10.5px; font-weight:700; color:var(--green);">🟢 Sincronizado • Firestore</div>
+                  <button id="btn-install-pwa" class="install-pwa-btn" onclick="installPWA()">📲 Instalar App MySpot</button>
+                  <div id="mobile-cloud-status" style="text-align:center; font-size:10.5px; font-weight:700; color:var(--green);">Sincronizado • Firestore</div>
                   <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-                    <button class="btn-app outline" style="font-size:10.5px; padding:7px;" onclick="switchRoomPrompt()">🔑 Sala Privada</button>
-                    <button class="btn-app outline" style="font-size:10.5px; padding:7px;" onclick="setViewMode('all')">🖥 Vista PC NOC</button>
+                    <button class="btn-app outline" style="font-size:10.5px; padding:7px;" onclick="switchRoomPrompt()">🔑 Sala</button>
+                    <button class="btn-app outline" style="font-size:10.5px; padding:7px;" onclick="setViewMode('home')">🏠 Web &amp; Planes</button>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- BOTTOM TAB BAR -->
             <nav class="app-bottom-nav">
-              <button id="nav-explore" class="nav-tab active" onclick="switchAppTab('explore')">
-                <span class="ico">🗺️</span><span>Explorar</span>
-              </button>
-              <button id="nav-pass" class="nav-tab" onclick="switchAppTab('pass')">
-                <span class="ico">🎫</span><span>Mi Pase</span>
-              </button>
-              <button id="nav-billing" class="nav-tab" onclick="switchAppTab('billing')">
-                <span class="ico">💳</span><span>Pagos</span>
-              </button>
-              <button id="nav-profile" class="nav-tab" onclick="switchAppTab('profile')">
-                <span class="ico">👤</span><span>Perfil</span>
-              </button>
+              <button id="nav-explore" class="nav-tab active" onclick="switchAppTab('explore')"><span class="ico">🗺️</span><span>Explorar</span></button>
+              <button id="nav-pass" class="nav-tab" onclick="switchAppTab('pass')"><span class="ico">🎫</span><span>Mi Pase</span></button>
+              <button id="nav-billing" class="nav-tab" onclick="switchAppTab('billing')"><span class="ico">💳</span><span>Pagos</span></button>
+              <button id="nav-profile" class="nav-tab" onclick="switchAppTab('profile')"><span class="ico">👤</span><span>Perfil</span></button>
             </nav>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== PANEL 2: HARDWARE PCB & TELEMETRY ==================== -->
+    <!-- PANEL 2: HARDWARE PCB & OSCILLOSCOPE -->
     <section id="panel-pcb" class="panel">
       <div class="panel-header">
         <span>2. Gemelo Físico + Osciloscopio PCB (Bahía #14)</span>
@@ -1287,15 +1147,11 @@
 
             <div id="car-graphic" class="car-graphic hidden">
               <svg viewBox="0 0 200 66" style="width:100%; height:100%;">
-                <!-- Carrocería realista -->
                 <path d="M18 42 L26 24 Q34 10 56 8 L128 8 Q152 10 166 26 L186 32 Q192 34 192 43 L190 48 L12 48 Z" fill="#2563eb" stroke="#93c5fd" stroke-width="1.5"/>
-                <!-- Ventanas -->
                 <path d="M46 13 L92 13 L92 26 L36 26 Z" fill="#0f172a" opacity="0.85"/>
                 <path d="M98 13 L136 13 L154 26 L98 26 Z" fill="#0f172a" opacity="0.85"/>
-                <!-- Faros -->
                 <rect x="184" y="33" width="6" height="5" rx="2" fill="#fde047"/>
                 <rect x="12" y="34" width="5" height="6" rx="2" fill="#ef4444"/>
-                <!-- Ruedas -->
                 <circle cx="46" cy="48" r="12" fill="#0f172a" stroke="#64748b" stroke-width="3"/>
                 <circle cx="46" cy="48" r="5" fill="#cbd5e1"/>
                 <circle cx="152" cy="48" r="12" fill="#0f172a" stroke="#64748b" stroke-width="3"/>
@@ -1308,16 +1164,14 @@
           </div>
         </div>
 
-        <!-- LIVE OSCILLOSCOPE -->
         <div class="scope-box">
           <div class="scope-head">
-            <span>📈 Telemetría en Vivo: <strong style="color:#38bdf8;">S1 Distancia (cm)</strong> | <strong style="color:#f87171;">Umbral 150cm</strong></span>
+            <span>📈 Telemetría: <strong style="color:#38bdf8;">S1 (cm)</strong> | <strong style="color:#f87171;">Umbral 150cm</strong></span>
             <span id="scope-readout" style="color:#5eead4;">232 cm • 4.55V</span>
           </div>
           <canvas id="telemetry-canvas" class="scope-canvas" width="460" height="74"></canvas>
         </div>
 
-        <!-- PCB DIGITAL TWIN -->
         <div class="pcb-board">
           <div class="pcb-label">
             <span>MySpot_BayNode_v2 (80×60mm • 2 Capas)</span>
@@ -1342,17 +1196,16 @@
         <div id="debounce-bar" class="debounce-bar">
           ⏳ Discrepancia temporal S1 ≠ S2 detectada... verificando maniobra (<span id="debounce-sec">3.0</span>s)
         </div>
-
         <div id="grace-bar" class="debounce-bar" style="background:#ffedd5; border-color:#ea580c; color:#9a3412;">
-          ⏳ Tiempo de gracia: esperando validación PanaPass / QR (<span id="grace-sec">5.0</span>s antes de multar)...
+          ⏳ Tiempo de gracia: esperando validación PanaPass / QR (<span id="grace-sec">5.0</span>s)...
         </div>
 
         <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; padding:6px 10px; border-radius:9px; border:1px solid var(--border); font-size:11px;">
           <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:700; color:#0f172a;">
             <input id="chk-hold-fine" type="checkbox" onchange="onHoldFineChange()" />
-            ⏸ Pausar cobro automático (config. manual)
+            ⏸ Pausar cobro automático
           </label>
-          <button onclick="resetFinesOnly()" style="font-size:10.8px; padding:3px 9px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; cursor:pointer; font-weight:700; color:#0f172a;">Limpiar Multas ($0)</button>
+          <button onclick="resetFinesOnly()" style="font-size:10.8px; padding:3px 9px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; cursor:pointer; font-weight:700;">Limpiar Multas ($0)</button>
         </div>
 
         <div class="controls-grid">
@@ -1368,17 +1221,14 @@
             <div class="ctrl-head"><span>S2: Sensor Suelo (D7)</span><span id="val-s2">0</span></div>
             <button id="btn-s2" class="toggle-btn t-off" onclick="toggleInput('s2')">Libre (0)</button>
           </div>
-
           <div class="ctrl-box">
             <div class="ctrl-head"><span>R_T: Reserva Vigente (D6)</span><span id="val-rt">0</span></div>
             <button id="btn-rt" class="toggle-btn t-off" onclick="toggleInput('rt')">Sin Reserva (0)</button>
           </div>
-
           <div class="ctrl-box">
             <div class="ctrl-head"><span>ID_OK: PanaPass / QR (D5)</span><span id="val-id">0</span></div>
             <button id="btn-id" class="toggle-btn t-off" onclick="toggleInput('id')">No Validado (0)</button>
           </div>
-
           <div class="ctrl-box">
             <div class="ctrl-head"><span>V_OK: Salud Sensores (D4)</span><span id="val-vok">1</span></div>
             <button id="btn-vok" class="toggle-btn t-on" onclick="toggleInput('vok')">Energía OK (1)</button>
@@ -1387,52 +1237,38 @@
       </div>
     </section>
 
-    <!-- ==================== PANEL 3: CAD FLOORPLAN & CLOUD FIRESTORE ==================== -->
+    <!-- PANEL 3: CAD FLOORPLAN & CLOUD NOC -->
     <section id="panel-db" class="panel">
       <div class="panel-header">
         <span>3. Plano CAD Sótano 1 &amp; Cloud Firestore</span>
         <span class="panel-tag">myspot-panama</span>
       </div>
       <div class="panel-body">
-        <!-- INTERACTIVE 16-BAY CAD BLUEPRINT -->
         <div class="cad-map-card">
           <div class="cad-map-head">
-            <span>📐 PLANTA CAD SÓTANO 1 (TORRE CENTRAL • 16 BAHÍAS)</span>
+            <span>📐 PLANTA CAD SÓTANO 1 (16 BAHÍAS)</span>
             <span id="cad-inspector-lbl" style="color:#5eead4; font-family:var(--font-mono); font-size:10px;">Foco: Bahía #14 (Hardware Vivo)</span>
           </div>
           <svg class="cad-svg" viewBox="0 0 420 175">
-            <!-- Cuadrícula CAD sutil -->
             <defs>
               <pattern id="cadgrid" width="20" height="20" patternUnits="userSpaceOnUse">
                 <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#0f2544" stroke-width="0.6"/>
               </pattern>
             </defs>
             <rect width="420" height="175" fill="url(#cadgrid)"/>
-            <!-- Contorno edificación -->
             <rect x="8" y="8" width="404" height="159" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.65"/>
-
-            <!-- Pluma Entrada Norte -->
             <g>
               <rect x="14" y="64" width="38" height="47" rx="4" fill="#0f172a" stroke="#00b49d" stroke-width="1.2"/>
               <text x="33" y="81" text-anchor="middle" fill="#7dd3fc" font-size="6.5" font-weight="700">PLUMA</text>
               <text x="33" y="90" text-anchor="middle" fill="#7dd3fc" font-size="6.5" font-weight="700">PANAPASS</text>
-              <!-- Brazo barrera animado -->
               <line id="cad-barrier-arm" x1="52" y1="68" x2="52" y2="108" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
             </g>
-
-            <!-- Carril central -->
             <line x1="60" y1="88" x2="395" y2="88" stroke="#475569" stroke-width="1" stroke-dasharray="6 4"/>
-            <!-- Ascensor / Salida peatonal -->
             <rect x="372" y="66" width="32" height="44" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="1"/>
             <text x="388" y="86" text-anchor="middle" fill="#e2e8f0" font-size="6.5" font-weight="700">ASC.</text>
             <text x="388" y="96" text-anchor="middle" fill="#94a3b8" font-size="6">SALIDA</text>
-
-            <!-- Ruta guiada hacia #14 -->
             <path id="cad-route-path" d="M 54 88 L 282 88 L 282 118" fill="none" stroke="#00b49d" stroke-width="2.5" class="route-dash" opacity="0"/>
-
-            <!-- Fila Superior: Bahías #01 - #08 -->
             <g id="cad-top-row"></g>
-            <!-- Fila Inferior: Bahías #09 - #16 -->
             <g id="cad-bot-row"></g>
           </svg>
         </div>
@@ -1442,48 +1278,22 @@
           <button id="noc-btn-json" class="noc-subtab" onclick="switchNocTab('json')">📡 Tramas JSON RS-485</button>
         </div>
 
-        <!-- NOC SUBPANE 1: OPS & LEDGER -->
         <div id="noc-pane-ops" class="noc-pane active">
           <table class="db-table">
             <thead>
-              <tr>
-                <th>Bahía</th>
-                <th>Estado BD</th>
-                <th>Conductor / Tag</th>
-                <th>Multa</th>
-              </tr>
+              <tr><th>Bahía</th><th>Estado BD</th><th>Conductor / Tag</th><th>Multa</th></tr>
             </thead>
             <tbody>
-              <tr>
-                <td>#12</td>
-                <td><span class="pill pill-blue">OCCUPIED</span></td>
-                <td>M. Daguerre</td>
-                <td>$0.00</td>
-              </tr>
-              <tr>
-                <td>#13</td>
-                <td><span class="pill pill-green">AVAILABLE</span></td>
-                <td>—</td>
-                <td>$0.00</td>
-              </tr>
+              <tr><td>#12</td><td><span class="pill pill-blue">OCCUPIED</span></td><td>M. Daguerre</td><td>$0.00</td></tr>
+              <tr><td>#13</td><td><span class="pill pill-green">AVAILABLE</span></td><td>—</td><td>$0.00</td></tr>
               <tr class="highlight">
                 <td><strong>#14 (PCB)</strong></td>
                 <td id="db-slot14-status"><span class="pill pill-green">AVAILABLE</span></td>
                 <td id="db-slot14-user">—</td>
                 <td id="db-slot14-fine">$0.00</td>
               </tr>
-              <tr>
-                <td>#15</td>
-                <td><span class="pill pill-blue">OCCUPIED</span></td>
-                <td>K. Samaniego</td>
-                <td>$0.00</td>
-              </tr>
-              <tr>
-                <td>#16</td>
-                <td><span class="pill pill-green">AVAILABLE</span></td>
-                <td>—</td>
-                <td>$0.00</td>
-              </tr>
+              <tr><td>#15</td><td><span class="pill pill-blue">OCCUPIED</span></td><td>K. Samaniego</td><td>$0.00</td></tr>
+              <tr><td>#16</td><td><span class="pill pill-green">AVAILABLE</span></td><td>—</td><td>$0.00</td></tr>
             </tbody>
           </table>
 
@@ -1493,7 +1303,6 @@
           </div>
         </div>
 
-        <!-- NOC SUBPANE 2: RS-485 JSON LOGS -->
         <div id="noc-pane-json" class="noc-pane">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <strong style="font-size:11.5px; color:#0f172a;">Stream Telemetría RS-485 → Cloud Firestore:</strong>
@@ -1505,9 +1314,151 @@
     </section>
   </main>
 
+  <!-- ==================== MODAL DE AUTENTICACIÓN & VINCULAR GMAIL ==================== -->
+  <div id="auth-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal('auth-modal')">✕</button>
+      <h3 style="font-size:18px; font-weight:800; color:var(--bg-navy);">Mi Cuenta MySpot Panamá</h3>
+      <p style="font-size:12px; color:var(--muted); margin-top:2px;">Crea tu cuenta real, inicia sesión o vincula tu Gmail para sincronizar tu auto y suscripción.</p>
+
+      <div id="auth-modal-msg" class="modal-msg"></div>
+
+      <div id="auth-tabs-bar" class="modal-tabs">
+        <button id="atab-login" class="modal-tab active" onclick="switchAuthModalTab('login')">Iniciar Sesión</button>
+        <button id="atab-register" class="modal-tab" onclick="switchAuthModalTab('register')">Crear Cuenta</button>
+      </div>
+
+      <!-- FORM LOGIN -->
+      <div id="auth-pane-login">
+        <button class="google-btn" onclick="signInWithGoogleAction()">
+          <span style="font-size:16px;">🔵</span> Continuar con Google / Gmail
+        </button>
+        <div class="divider-or">o con tu correo registrado</div>
+
+        <label class="field-lbl">Correo electrónico</label>
+        <input id="auth-login-email" type="email" class="modal-input" placeholder="nombre@gmail.com" />
+        <label class="field-lbl">Contraseña</label>
+        <input id="auth-login-pass" type="password" class="modal-input" placeholder="••••••••" />
+
+        <button class="btn-cta-primary" style="width:100%; padding:10px; margin-top:4px;" onclick="submitLogin()">Iniciar Sesión</button>
+      </div>
+
+      <!-- FORM REGISTER -->
+      <div id="auth-pane-register" style="display:none;">
+        <button class="google-btn" onclick="signInWithGoogleAction()">
+          <span style="font-size:16px;">🔵</span> Registrarse rápido con Google / Gmail
+        </button>
+        <div class="divider-or">o crear cuenta nueva en MySpot</div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div>
+            <label class="field-lbl">Nombre completo</label>
+            <input id="reg-name" type="text" class="modal-input" placeholder="Ej. Carlos Gómez" />
+          </div>
+          <div>
+            <label class="field-lbl">Correo / Gmail</label>
+            <input id="reg-email" type="email" class="modal-input" placeholder="carlos@gmail.com" />
+          </div>
+        </div>
+        <label class="field-lbl">Contraseña (mín. 6 caracteres)</label>
+        <input id="reg-pass" type="password" class="modal-input" placeholder="••••••••" />
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div>
+            <label class="field-lbl">Vehículo (Modelo/Color)</label>
+            <input id="reg-car" type="text" class="modal-input" placeholder="Honda Civic Azul" />
+          </div>
+          <div>
+            <label class="field-lbl">Placa Panamá</label>
+            <input id="reg-plate" type="text" class="modal-input" placeholder="PA-712390" />
+          </div>
+        </div>
+        <label class="field-lbl">Tag PanaPass (ENA) — Opcional</label>
+        <input id="reg-tag" type="text" class="modal-input" placeholder="ENA-9028-4412" />
+
+        <button class="btn-cta-primary" style="width:100%; padding:10px; margin-top:4px;" onclick="submitRegister()">Crear Cuenta y Entrar</button>
+      </div>
+
+      <!-- ACCOUNT & GMAIL LINK PANEL -->
+      <div id="auth-pane-account" style="display:none; margin-top:12px;">
+        <div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:12px;">
+          <div class="mini-row"><span>Usuario Activo:</span><strong id="acc-name-lbl">Henry Solis</strong></div>
+          <div class="mini-row"><span>Correo Cuenta:</span><strong id="acc-email-lbl">henry.solis@gmail.com</strong></div>
+          <div class="mini-row"><span>Estado Gmail:</span><strong id="acc-gmail-lbl" style="color:var(--green);">✔ Vinculado</strong></div>
+          <div class="mini-row"><span>Plan Suscrito:</span><strong id="acc-plan-lbl" style="color:var(--teal-dark);">Plan Pro Panamá ($29.99/mes)</strong></div>
+          <div class="mini-row"><span>Placa / PanaPass:</span><strong id="acc-plate-lbl">PA-849201 • ENA-9028-4412</strong></div>
+        </div>
+
+        <label class="field-lbl">Vincular / Cambiar Cuenta Gmail:</label>
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <input id="acc-link-gmail" type="email" class="modal-input" style="margin-bottom:0;" placeholder="tucorreo@gmail.com" />
+          <button class="btn-app blue" style="width:auto; padding:0 14px;" onclick="linkManualGmail()">Vincular</button>
+        </div>
+
+        <button class="google-btn" style="margin-bottom:8px;" onclick="signInWithGoogleAction()">
+          <span style="font-size:15px;">🔵</span> Vincular con Popup de Google
+        </button>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn-app teal" onclick="closeModal('auth-modal'); setViewMode('home'); setTimeout(()=>document.getElementById('pricing-section').scrollIntoView(), 80);">💳 Cambiar Plan</button>
+          <button class="btn-app outline" style="border-color:var(--red); color:var(--red);" onclick="logoutUser()">Cerrar Sesión</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DE CHECKOUT SUSCRIPCIÓN ==================== -->
+  <div id="checkout-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal('checkout-modal')">✕</button>
+      <div style="font-size:11px; font-weight:800; color:var(--teal-dark); text-transform:uppercase;">Checkout Seguro MySpot Panamá</div>
+      <h3 id="chk-plan-title" style="font-size:19px; font-weight:800; color:var(--bg-navy); margin-top:2px;">Plan Pro Panamá</h3>
+      <div id="chk-msg" class="modal-msg" style="margin-top:8px;"></div>
+
+      <div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:11px 13px; margin:12px 0;">
+        <div class="mini-row"><span>Suscripción (<span id="chk-cycle-lbl">Mensual</span>):</span><strong id="chk-sub-lbl">$29.99 USD</strong></div>
+        <div class="mini-row"><span>ITBMS Panamá (7%):</span><strong id="chk-tax-lbl">$2.10 USD</strong></div>
+        <div class="mini-row" style="font-size:13.5px; padding-top:6px;"><strong>Total a Pagar Hoy:</strong><strong id="chk-total-lbl" style="color:var(--teal-dark); font-family:var(--font-mono);">$32.09 USD</strong></div>
+      </div>
+
+      <div id="chk-user-notice" style="background:#eff6ff; border:1px solid #93c5fd; border-radius:10px; padding:8px 10px; font-size:11.5px; color:#1e3a8a; margin-bottom:10px;"></div>
+
+      <label class="field-lbl">Método de Pago en Panamá</label>
+      <select id="chk-pay-method" class="modal-input" onchange="togglePayFields()">
+        <option value="Visa ••42">💳 Tarjeta Crédito / Débito (Visa / Mastercard)</option>
+        <option value="Yappy BG">📱 Yappy (Banco General)</option>
+        <option value="Clave / ACH">🏦 Tarjeta Clave / ACH Directo</option>
+      </select>
+
+      <div id="pay-card-fields">
+        <label class="field-lbl">Número de Tarjeta</label>
+        <input id="chk-card-num" type="text" class="modal-input" value="4532 8910 3341 4242" />
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div>
+            <label class="field-lbl">Vencimiento</label>
+            <input id="chk-card-exp" type="text" class="modal-input" value="09/28" />
+          </div>
+          <div>
+            <label class="field-lbl">CVV</label>
+            <input id="chk-card-cvv" type="text" class="modal-input" value="742" />
+          </div>
+        </div>
+      </div>
+
+      <div id="pay-yappy-fields" style="display:none;">
+        <label class="field-lbl">Celular o Alias Yappy (Banco General)</label>
+        <input id="chk-yappy-phone" type="text" class="modal-input" placeholder="+507 6XXX-XXXX / @usuario" value="+507 6482-1930" />
+      </div>
+
+      <button class="btn-cta-primary" style="width:100%; padding:11px; margin-top:4px;" onclick="confirmCheckout()">
+        ✔ Confirmar y Activar Suscripción
+      </button>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
     import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCLMTMh18LcKEd9_o32AX49dai1pEJJSFE",
@@ -1524,7 +1475,15 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
+    const googleProvider = new GoogleAuthProvider();
     const bayRef = doc(db, "myspot_bays", docId);
+
+    const PLANS = {
+      urbano: { id: "urbano", name: "Plan Urbano", monthly: 9.99, annual: 7.99 },
+      pro:    { id: "pro",    name: "Plan Pro Panamá", monthly: 29.99, annual: 23.99 },
+      corp:   { id: "corp",   name: "Flota Corporativa", monthly: 89.99, annual: 71.99 }
+    };
 
     const state = {
       dist: 232,
@@ -1541,6 +1500,16 @@
       userCar: "Toyota Corolla Gris",
       userPlate: "PA-849201",
       panapassTag: "ENA-9028-4412",
+      gmailLinked: true,
+      gmailAddress: "henry.solis@gmail.com",
+      planId: "pro",
+      planName: "Plan Pro Panamá",
+      planPrice: 29.99,
+      planCycle: "Mensual",
+      payMethod: "Visa ••42",
+      isAuthenticated: false,
+      billingCycle: "monthly",
+      selectedCheckoutPlan: "pro",
       destKey: "calle50",
       qrToken: "",
       mode: "LIBRE",
@@ -1553,10 +1522,7 @@
       cloudOnline: false
     };
 
-    // Osciloscopio buffer
     const scopeHistory = new Array(56).fill(232);
-
-    // Otras bahías simuladas del Sótano 1 para el Gemelo CAD 16-bahías
     const OTHER_BAYS = {
       1: "OCCUPIED", 2: "OCCUPIED", 3: "AVAILABLE", 4: "OCCUPIED",
       5: "OCCUPIED", 6: "AVAILABLE", 7: "OCCUPIED", 8: "OCCUPIED",
@@ -1564,13 +1530,57 @@
       13: "AVAILABLE", 15: "OCCUPIED", 16: "AVAILABLE"
     };
 
+    // SHA-256 helper with pure-JS fallback
+    async function hashStr(str) {
+      try {
+        if (window.crypto?.subtle) {
+          const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+        }
+      } catch (_) {}
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return (h >>> 0).toString(16);
+    }
+
+    function emailKey(email) {
+      return "acc_" + email.trim().toLowerCase().replace(/[^a-z0-9]/g, "_").slice(0, 64);
+    }
+
     function setCloudBadge(online, text) {
       state.cloudOnline = online;
       const el = document.getElementById("cloud-pill");
-      el.innerHTML = `<span class="pulse-dot"></span> ${text}`;
-      el.className = "status-pill" + (online ? " online" : "");
+      if (el) {
+        el.innerHTML = `<span class="pulse-dot"></span> ${text}`;
+        el.className = "status-pill" + (online ? " online" : "");
+      }
       const mEl = document.getElementById("mobile-cloud-status");
       if (mEl) mEl.textContent = text;
+    }
+
+    async function saveAccountDoc(extra = {}) {
+      const e = (state.userEmail || "").trim().toLowerCase();
+      if (!e) return;
+      const accRef = doc(db, "myspot_bays", emailKey(e));
+      const payload = {
+        kind: "user_account",
+        email: e,
+        userName: state.userName,
+        userAuthType: state.userAuthType,
+        userCar: state.userCar,
+        userPlate: state.userPlate,
+        panapassTag: state.panapassTag,
+        gmailLinked: !!state.gmailLinked,
+        gmailAddress: state.gmailAddress || e,
+        planId: state.planId,
+        planName: state.planName,
+        planPrice: state.planPrice,
+        planCycle: state.planCycle,
+        payMethod: state.payMethod,
+        updatedAt: new Date().toISOString(),
+        ...extra
+      };
+      try { await setDoc(accRef, payload, { merge: true }); } catch (err) { console.warn("Acc save:", err); }
     }
 
     async function pushCloudState() {
@@ -1590,6 +1600,13 @@
           userCar: state.userCar,
           userPlate: state.userPlate,
           panapassTag: state.panapassTag,
+          gmailLinked: state.gmailLinked,
+          gmailAddress: state.gmailAddress,
+          planId: state.planId,
+          planName: state.planName,
+          planPrice: state.planPrice,
+          planCycle: state.planCycle,
+          payMethod: state.payMethod,
           destKey: state.destKey,
           qrToken: state.qrToken,
           mode: state.mode,
@@ -1603,17 +1620,300 @@
       }
     }
 
+    function applyUserProfileToState(profile) {
+      state.isAuthenticated = true;
+      state.userName = profile.userName || state.userName;
+      state.userEmail = profile.email || profile.userEmail || state.userEmail;
+      state.userAuthType = profile.userAuthType || state.userAuthType;
+      state.userCar = profile.userCar || state.userCar;
+      state.userPlate = profile.userPlate || state.userPlate;
+      state.panapassTag = profile.panapassTag || state.panapassTag;
+      state.gmailLinked = profile.gmailLinked !== undefined ? !!profile.gmailLinked : (state.userEmail.endsWith("@gmail.com"));
+      state.gmailAddress = profile.gmailAddress || (state.gmailLinked ? state.userEmail : "");
+      state.planId = profile.planId || "pro";
+      state.planName = profile.planName || "Plan Pro Panamá";
+      state.planPrice = Number(profile.planPrice ?? 29.99);
+      state.planCycle = profile.planCycle || "Mensual";
+      state.payMethod = profile.payMethod || "Visa ••42";
+      try { localStorage.setItem("myspot_session_email", state.userEmail); } catch (_) {}
+      syncUI();
+    }
+
+    // AUTH MODAL LOGIC
+    function showModalMsg(elId, txt, isErr = false) {
+      const m = document.getElementById(elId);
+      if (!m) return;
+      if (!txt) { m.className = "modal-msg"; m.textContent = ""; return; }
+      m.className = "modal-msg " + (isErr ? "err" : "ok");
+      m.textContent = txt;
+    }
+
+    function openAuthModal(tab = "auto") {
+      showModalMsg("auth-modal-msg", "");
+      if (tab === "auto" || tab === "account") {
+        switchAuthModalTab(state.isAuthenticated ? "account" : "login");
+      } else {
+        switchAuthModalTab(tab);
+      }
+      document.getElementById("auth-modal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function switchAuthModalTab(tab) {
+      const isAcc = tab === "account";
+      document.getElementById("auth-tabs-bar").style.display = isAcc ? "none" : "grid";
+      document.getElementById("auth-pane-login").style.display = tab === "login" ? "block" : "none";
+      document.getElementById("auth-pane-register").style.display = tab === "register" ? "block" : "none";
+      document.getElementById("auth-pane-account").style.display = isAcc ? "block" : "none";
+      document.getElementById("atab-login").classList.toggle("active", tab === "login");
+      document.getElementById("atab-register").classList.toggle("active", tab === "register");
+    }
+
+    async function submitRegister() {
+      const name = document.getElementById("reg-name").value.trim();
+      const email = document.getElementById("reg-email").value.trim().toLowerCase();
+      const pass = document.getElementById("reg-pass").value;
+      const car = document.getElementById("reg-car").value.trim() || "Toyota Corolla Gris";
+      const plate = document.getElementById("reg-plate").value.trim().toUpperCase() || "PA-849201";
+      const tag = document.getElementById("reg-tag").value.trim().toUpperCase() || ("ENA-" + Math.floor(1000 + Math.random()*8999) + "-" + Math.floor(1000 + Math.random()*8999));
+
+      if (!name || !email.includes("@") || pass.length < 6) {
+        return showModalMsg("auth-modal-msg", "Completa nombre, correo válido y contraseña de al menos 6 caracteres.", true);
+      }
+
+      showModalMsg("auth-modal-msg", "Creando cuenta en MySpot Cloud...", false);
+      const passHash = await hashStr(email + ":" + pass);
+
+      // Intentar Firebase Auth real primero; si el proveedor aún no está habilitado en consola, persistir en Firestore
+      let methodUsed = email.endsWith("@gmail.com") ? "Gmail" : "Email";
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        await updateProfile(cred.user, { displayName: name });
+        methodUsed = email.endsWith("@gmail.com") ? "Gmail (Firebase)" : "Firebase Auth";
+      } catch (err) {
+        const fallbackCodes = ["auth/operation-not-allowed", "auth/configuration-not-found", "auth/admin-restricted-operation"];
+        if (err.code === "auth/email-already-in-use") {
+          return showModalMsg("auth-modal-msg", "Ese correo ya está registrado. Usa Iniciar Sesión.", true);
+        }
+        if (!fallbackCodes.includes(err.code)) {
+          console.warn("Firebase Auth register notice:", err.code);
+        }
+      }
+
+      // Verificar si ya existía en Firestore accounts
+      const accRef = doc(db, "myspot_bays", emailKey(email));
+      const existing = await getDoc(accRef);
+      if (existing.exists() && existing.data().passHash && existing.data().passHash !== passHash) {
+        return showModalMsg("auth-modal-msg", "Ese correo ya existe en MySpot. Inicia sesión con tu contraseña.", true);
+      }
+
+      const profile = {
+        email,
+        passHash,
+        userName: name,
+        userAuthType: methodUsed,
+        userCar: car,
+        userPlate: plate,
+        panapassTag: tag,
+        gmailLinked: email.endsWith("@gmail.com"),
+        gmailAddress: email.endsWith("@gmail.com") ? email : "",
+        planId: state.planId || "urbano",
+        planName: state.planName || "Plan Urbano",
+        planPrice: state.planPrice || 9.99,
+        planCycle: "Mensual",
+        payMethod: state.payMethod || "Visa ••42"
+      };
+
+      applyUserProfileToState(profile);
+      await saveAccountDoc({ passHash });
+      pushLog("AUTH [REGISTRO]: NUEVA CUENTA CREADA", { user: name, email, plate, tag });
+      await pushCloudState();
+      showModalMsg("auth-modal-msg", `✔ ¡Bienvenido ${name}! Cuenta creada y sincronizada.`, false);
+      setTimeout(() => closeModal("auth-modal"), 900);
+    }
+
+    async function submitLogin() {
+      const email = document.getElementById("auth-login-email").value.trim().toLowerCase();
+      const pass = document.getElementById("auth-login-pass").value;
+      if (!email.includes("@") || !pass) {
+        return showModalMsg("auth-modal-msg", "Ingresa tu correo y contraseña.", true);
+      }
+
+      showModalMsg("auth-modal-msg", "Verificando credenciales...", false);
+      const passHash = await hashStr(email + ":" + pass);
+
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        if (err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") {
+          // Seguir verificando contra cuenta Firestore por si fue creada en modo Firestore directo
+        }
+      }
+
+      const accRef = doc(db, "myspot_bays", emailKey(email));
+      const snap = await getDoc(accRef);
+      if (!snap.exists()) {
+        return showModalMsg("auth-modal-msg", "No encontramos una cuenta con ese correo. Crea una en la pestaña 'Crear Cuenta'.", true);
+      }
+      const d = snap.data();
+      if (d.passHash && d.passHash !== passHash) {
+        return showModalMsg("auth-modal-msg", "Contraseña incorrecta. Verifica e intenta de nuevo.", true);
+      }
+
+      applyUserProfileToState(d);
+      pushLog("AUTH [LOGIN]: SESIÓN INICIADA", { user: state.userName, email: state.userEmail, plan: state.planName });
+      await pushCloudState();
+      showModalMsg("auth-modal-msg", `✔ Sesión iniciada como ${state.userName}.`, false);
+      setTimeout(() => closeModal("auth-modal"), 800);
+    }
+
+    async function signInWithGoogleAction() {
+      showModalMsg("auth-modal-msg", "Conectando con Google / Gmail...", false);
+      try {
+        const res = await signInWithPopup(auth, googleProvider);
+        const u = res.user;
+        const gEmail = (u.email || "").toLowerCase();
+        const gName = u.displayName || gEmail.split("@")[0];
+
+        const accRef = doc(db, "myspot_bays", emailKey(gEmail));
+        const existing = await getDoc(accRef);
+        const baseProfile = existing.exists() ? existing.data() : {};
+
+        applyUserProfileToState({
+          ...baseProfile,
+          email: gEmail,
+          userName: baseProfile.userName || gName,
+          userAuthType: "Google OAuth",
+          gmailLinked: true,
+          gmailAddress: gEmail
+        });
+        await saveAccountDoc();
+        pushLog("AUTH [GOOGLE]: GMAIL VINCULADO VIA OAUTH", { user: state.userName, gmail: gEmail });
+        await pushCloudState();
+        showModalMsg("auth-modal-msg", `✔ Cuenta vinculada con Google: ${gEmail}`, false);
+        setTimeout(() => closeModal("auth-modal"), 900);
+      } catch (err) {
+        console.warn("Google Popup fallback notice:", err.code);
+        const typed = prompt(
+          "Para conectar Google OAuth directo también puedes habilitar Google en Firebase Console (Authentication > Sign-in method).\n\nMientras tanto, escribe tu correo Gmail para vincularlo directamente a tu cuenta MySpot en Firestore:",
+          state.gmailAddress || (state.userEmail.endsWith("@gmail.com") ? state.userEmail : "")
+        );
+        if (typed && typed.trim().includes("@")) {
+          const clean = typed.trim().toLowerCase();
+          state.gmailLinked = true;
+          state.gmailAddress = clean;
+          state.userAuthType = "Gmail Vinculado";
+          if (!state.isAuthenticated) {
+            state.userEmail = clean;
+            state.userName = clean.split("@")[0].replace(/[._]/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+            state.isAuthenticated = true;
+            try { localStorage.setItem("myspot_session_email", clean); } catch (_) {}
+          }
+          await saveAccountDoc();
+          syncUI();
+          pushLog("AUTH [GMAIL]: CUENTA GMAIL VINCULADA", { user: state.userName, gmail: clean });
+          await pushCloudState();
+          showModalMsg("auth-modal-msg", `✔ Gmail vinculado: ${clean}`, false);
+          setTimeout(() => closeModal("auth-modal"), 800);
+        } else {
+          showModalMsg("auth-modal-msg", "Vinculación cancelada o dominio pendiente en Firebase Console.", true);
+        }
+      }
+    }
+
+    async function linkManualGmail() {
+      const val = document.getElementById("acc-link-gmail").value.trim().toLowerCase();
+      if (!val.includes("@")) return showModalMsg("auth-modal-msg", "Escribe un correo Gmail válido (ej. tunombre@gmail.com).", true);
+      state.gmailLinked = true;
+      state.gmailAddress = val;
+      state.userAuthType = "Gmail Vinculado";
+      await saveAccountDoc();
+      syncUI();
+      pushLog("AUTH [GMAIL]: VINCULACIÓN ACTUALIZADA", { user: state.userName, gmail: val });
+      await pushCloudState();
+      showModalMsg("auth-modal-msg", `✔ Gmail ${val} vinculado a ${state.userName}.`, false);
+    }
+
+    async function logoutUser() {
+      try { await signOut(auth); } catch (_) {}
+      try { localStorage.removeItem("myspot_session_email"); } catch (_) {}
+      state.isAuthenticated = false;
+      syncUI();
+      closeModal("auth-modal");
+    }
+
+    // PRICING & CHECKOUT LOGIC
+    function setBillingCycle(cycle) {
+      state.billingCycle = cycle;
+      document.getElementById("bill-monthly").classList.toggle("active", cycle === "monthly");
+      document.getElementById("bill-annual").classList.toggle("active", cycle === "annual");
+      const pU = cycle === "annual" ? PLANS.urbano.annual : PLANS.urbano.monthly;
+      const pP = cycle === "annual" ? PLANS.pro.annual : PLANS.pro.monthly;
+      const pC = cycle === "annual" ? PLANS.corp.annual : PLANS.corp.monthly;
+      document.getElementById("price-urbano").innerHTML = `$${pU.toFixed(2)} <small>/mes</small>`;
+      document.getElementById("price-pro").innerHTML = `$${pP.toFixed(2)} <small>/mes</small>`;
+      document.getElementById("price-corp").innerHTML = `$${pC.toFixed(2)} <small>/mes</small>`;
+    }
+
+    function openCheckout(planId) {
+      state.selectedCheckoutPlan = planId;
+      const plan = PLANS[planId] || PLANS.pro;
+      const base = state.billingCycle === "annual" ? plan.annual : plan.monthly;
+      const tax = +(base * 0.07).toFixed(2);
+      const total = +(base + tax).toFixed(2);
+
+      document.getElementById("chk-plan-title").textContent = plan.name;
+      document.getElementById("chk-cycle-lbl").textContent = state.billingCycle === "annual" ? "Anual (-20%)" : "Mensual";
+      document.getElementById("chk-sub-lbl").textContent = `$${base.toFixed(2)} USD`;
+      document.getElementById("chk-tax-lbl").textContent = `$${tax.toFixed(2)} USD`;
+      document.getElementById("chk-total-lbl").textContent = `$${total.toFixed(2)} USD`;
+      showModalMsg("chk-msg", "");
+
+      const notice = document.getElementById("chk-user-notice");
+      notice.innerHTML = state.isAuthenticated
+        ? `Suscripción asociada a: <strong>${state.userName}</strong> (${state.userEmail} • Placa ${state.userPlate})`
+        : `Se activará para <strong>${state.userName}</strong> (${state.userEmail}). <a href="#" onclick="event.preventDefault(); closeModal('checkout-modal'); openAuthModal('register');" style="color:#1d4ed8; font-weight:800;">¿Crear cuenta nueva primero?</a>`;
+
+      document.getElementById("checkout-modal").classList.add("open");
+    }
+
+    function togglePayFields() {
+      const m = document.getElementById("chk-pay-method").value;
+      document.getElementById("pay-card-fields").style.display = m.includes("Yappy") ? "none" : "block";
+      document.getElementById("pay-yappy-fields").style.display = m.includes("Yappy") ? "block" : "none";
+    }
+
+    async function confirmCheckout() {
+      const plan = PLANS[state.selectedCheckoutPlan] || PLANS.pro;
+      const base = state.billingCycle === "annual" ? plan.annual : plan.monthly;
+      const method = document.getElementById("chk-pay-method").value;
+
+      state.planId = plan.id;
+      state.planName = plan.name;
+      state.planPrice = base;
+      state.planCycle = state.billingCycle === "annual" ? "Anual" : "Mensual";
+      state.payMethod = method;
+      state.isAuthenticated = true;
+
+      await saveAccountDoc();
+      pushLog("SUSCRIPCIÓN ACTIVADA", { user: state.userName, plan: plan.name, price_usd: base, method });
+      syncUI();
+      await pushCloudState();
+      showModalMsg("chk-msg", `✔ ¡${plan.name} activado con ${method}! Ya puedes verlo en la App y NOC.`, false);
+      setTimeout(() => closeModal("checkout-modal"), 1100);
+    }
+
+    // CORE SIMULATION & APP LOGIC
     function playAlertBeep() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = "square";
-        osc.frequency.value = 880;
-        gain.gain.value = 0.03;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
+        osc.type = "square"; osc.frequency.value = 880; gain.gain.value = 0.03;
+        osc.connect(gain); gain.connect(ctx.destination); osc.start();
         setTimeout(() => { osc.stop(); ctx.close(); }, 180);
       } catch (_) {}
     }
@@ -1627,14 +1927,15 @@
 
     function renderLogs() {
       const log = document.getElementById("serial-log");
-      if (!log) return;
-      log.innerHTML = "";
-      for (const item of state.logs) {
-        const cls = item.level === "err" ? "log-err" : (item.level === "warn" ? "log-warn" : "");
-        const div = document.createElement("div");
-        div.className = "log-entry";
-        div.innerHTML = `<span class="log-time">[${item.time}]</span> <strong class="${cls}">${item.title}</strong><br/><code>${item.json}</code>`;
-        log.appendChild(div);
+      if (log) {
+        log.innerHTML = "";
+        for (const item of state.logs) {
+          const cls = item.level === "err" ? "log-err" : (item.level === "warn" ? "log-warn" : "");
+          const div = document.createElement("div");
+          div.className = "log-entry";
+          div.innerHTML = `<span class="log-time">[${item.time}]</span> <strong class="${cls}">${item.title}</strong><br/><code>${item.json}</code>`;
+          log.appendChild(div);
+        }
       }
       renderLedger();
     }
@@ -1648,9 +1949,11 @@
           items.push({ title: "Multa Uso Indebido (#14)", sub: `${l.time} • Cargo automático`, amt: "-$15.00", color: "var(--red)" });
         } else if (l.title.includes("VALIDA") || l.title.includes("VÁLIDA")) {
           items.push({ title: "Check-in PanaPass (#14)", sub: `${l.time} • Cubierto por plan`, amt: "$0.00", color: "var(--green)" });
+        } else if (l.title.includes("SUSCRIPCIÓN")) {
+          items.push({ title: `${state.planName} Activado`, sub: `${l.time} • ${state.payMethod}`, amt: `$${state.planPrice.toFixed(2)}`, color: "var(--teal-dark)" });
         }
       }
-      items.push({ title: "Plan Mensual Pro Panamá", sub: "Renovación • Visa ••42", amt: "$29.99", color: "#0f172a" });
+      items.push({ title: `${state.planName} (${state.planCycle})`, sub: `Renovación • ${state.payMethod}`, amt: `$${state.planPrice.toFixed(2)}`, color: "#0f172a" });
       el.innerHTML = items.slice(0, 5).map(it => `
         <div class="ledger-item">
           <div><strong style="color:#0f172a;">${it.title}</strong><br/><span style="color:var(--muted); font-size:9.8px;">${it.sub}</span></div>
@@ -1659,72 +1962,42 @@
       `).join("");
     }
 
-    function clearLog() {
-      state.logs = [];
-      renderLogs();
-      pushCloudState();
-    }
+    function clearLog() { state.logs = []; renderLogs(); pushCloudState(); }
 
-    // Reloj Panamá y Timer de estadía
     setInterval(() => {
       const now = new Date();
       const tStr = now.toLocaleTimeString("es-PA", { hour12: false });
-      const clk = document.getElementById("noc-clock");
-      if (clk) clk.textContent = `PTY ${tStr}`;
-      const pt = document.getElementById("phone-time");
-      if (pt) pt.textContent = tStr.slice(0, 5);
-
+      const clk = document.getElementById("noc-clock"); if (clk) clk.textContent = `PTY ${tStr}`;
+      const pt = document.getElementById("phone-time"); if (pt) pt.textContent = tStr.slice(0, 5);
       const st = document.getElementById("app-session-timer");
       if (st && state.mode === "VALIDO" && state.parkedSince) {
         const secs = Math.floor((Date.now() - state.parkedSince) / 1000);
-        const mm = String(Math.floor(secs / 60)).padStart(2, "0");
-        const ss = String(secs % 60).padStart(2, "0");
-        st.textContent = `⏱ ${mm}:${ss}`;
+        st.textContent = `⏱ ${String(Math.floor(secs/60)).padStart(2,"0")}:${String(secs%60).padStart(2,"0")}`;
       }
     }, 1000);
 
-    // Osciloscopio en vivo
     function drawScope() {
       const cvs = document.getElementById("telemetry-canvas");
       if (!cvs) return;
       const ctx = cvs.getContext("2d");
       const w = cvs.width, h = cvs.height;
-
-      const measured = state.vok ? state.dist : 0;
-      scopeHistory.push(measured);
+      scopeHistory.push(state.vok ? state.dist : 0);
       if (scopeHistory.length > 56) scopeHistory.shift();
-
-      ctx.fillStyle = "#020617";
-      ctx.fillRect(0, 0, w, h);
-
-      // Grid
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 1;
+      ctx.fillStyle = "#020617"; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1;
       for (let x = 0; x < w; x += 38) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
       for (let y = 0; y < h; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-
-      // Threshold 150cm dashed red line
       const threshY = h - (150 / 310) * (h - 10) - 5;
-      ctx.strokeStyle = "rgba(239, 68, 68, 0.7)";
-      ctx.setLineDash([5, 4]);
-      ctx.beginPath();
-      ctx.moveTo(0, threshY);
-      ctx.lineTo(w, threshY);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Distance waveform
-      ctx.strokeStyle = state.vok ? "#38bdf8" : "#f87171";
-      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = "rgba(239, 68, 68, 0.7)"; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(0, threshY); ctx.lineTo(w, threshY); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = state.vok ? "#38bdf8" : "#f87171"; ctx.lineWidth = 2.2;
       ctx.beginPath();
       scopeHistory.forEach((val, i) => {
         const x = (i / (scopeHistory.length - 1)) * w;
         const y = h - (val / 310) * (h - 10) - 5;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
       ctx.stroke();
-
       const rd = document.getElementById("scope-readout");
       if (rd) {
         rd.textContent = state.vok ? `${state.dist} cm • 4.55V OK` : `SIN ECO • 0.00V CORTE`;
@@ -1733,52 +2006,29 @@
     }
     setInterval(drawScope, 250);
 
-    // Determinista 21x21 QR Matrix
     function renderQrSvg(seedStr) {
-      const svg = document.getElementById("qr-svg");
-      if (!svg) return;
-      const size = 21;
+      const svg = document.getElementById("qr-svg"); if (!svg) return;
       let html = `<rect width="21" height="21" fill="#ffffff"/>`;
-
       const finder = (ox, oy) => {
         html += `<rect x="${ox}" y="${oy}" width="7" height="7" fill="#0f172a"/>`;
         html += `<rect x="${ox+1}" y="${oy+1}" width="5" height="5" fill="#ffffff"/>`;
         html += `<rect x="${ox+2}" y="${oy+2}" width="3" height="3" fill="#0f172a"/>`;
       };
-      finder(1, 1);
-      finder(13, 1);
-      finder(1, 13);
-
-      let hash = 2166136261;
-      const src = seedStr || "INACTIVO";
-      for (let i = 0; i < src.length; i++) {
-        hash ^= src.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-
-      const activeColor = seedStr ? "#0f172a" : "#94a3b8";
-      for (let y = 1; y < size - 1; y++) {
-        for (let x = 1; x < size - 1; x++) {
-          const inTL = x < 9 && y < 9;
-          const inTR = x > 11 && y < 9;
-          const inBL = x < 9 && y > 11;
-          if (inTL || inTR || inBL) continue;
-          hash ^= (x * 37 + y * 131);
-          hash = Math.imul(hash, 16777619);
-          if ((hash >>> 0) % 10 < 5) {
-            html += `<rect x="${x}" y="${y}" width="1" height="1" fill="${activeColor}"/>`;
-          }
-        }
+      finder(1, 1); finder(13, 1); finder(1, 13);
+      let hash = 2166136261; const src = seedStr || "INACTIVO";
+      for (let i = 0; i < src.length; i++) { hash ^= src.charCodeAt(i); hash = Math.imul(hash, 16777619); }
+      const col = seedStr ? "#0f172a" : "#94a3b8";
+      for (let y = 1; y < 20; y++) for (let x = 1; x < 20; x++) {
+        if ((x<9&&y<9)||(x>11&&y<9)||(x<9&&y>11)) continue;
+        hash ^= (x * 37 + y * 131); hash = Math.imul(hash, 16777619);
+        if ((hash >>> 0) % 10 < 5) html += `<rect x="${x}" y="${y}" width="1" height="1" fill="${col}"/>`;
       }
       svg.innerHTML = html;
     }
 
-    // CAD 16-Bay Floorplan Renderer
     function renderCadFloorplan() {
-      const topG = document.getElementById("cad-top-row");
-      const botG = document.getElementById("cad-bot-row");
+      const topG = document.getElementById("cad-top-row"); const botG = document.getElementById("cad-bot-row");
       if (!topG || !botG) return;
-
       const bayColor = (st) => {
         if (st === "AVAILABLE") return { fill: "rgba(22,163,74,0.22)", stroke: "#22c55e", text: "#bbf7d0" };
         if (st === "RESERVED" || st === "CHECKED_IN") return { fill: "rgba(0,180,157,0.34)", stroke: "#5eead4", text: "#ccfbf1" };
@@ -1786,63 +2036,36 @@
         if (st === "VIOLATION") return { fill: "rgba(220,38,38,0.34)", stroke: "#ef4444", text: "#fecaca" };
         return { fill: "rgba(217,119,6,0.28)", stroke: "#f59e0b", text: "#fde68a" };
       };
-
       const bay14Status = state.mode === "LIBRE"
         ? (state.rt ? (state.gateCheckedIn ? "CHECKED_IN" : "RESERVED") : "AVAILABLE")
-        : (state.mode === "VALIDO" ? "OCCUPIED_OK"
-        : (state.mode === "MULTA" ? "VIOLATION"
-        : ((state.mode === "VERIFICANDO" || state.mode === "GRACIA_PAUSA") ? "FAULT_LOCKED" : "FAULT_LOCKED")));
-
+        : (state.mode === "VALIDO" ? "OCCUPIED_OK" : (state.mode === "MULTA" ? "VIOLATION" : "FAULT_LOCKED"));
       const drawRow = (startId, yPos, container) => {
         let out = "";
         for (let i = 0; i < 8; i++) {
-          const id = startId + i;
-          const x = 66 + i * 37;
-          const is14 = id === 14;
-          const st = is14 ? bay14Status : OTHER_BAYS[id];
-          const c = bayColor(st);
-          const strokeW = is14 ? 2.2 : 1.1;
+          const id = startId + i; const x = 66 + i * 37; const is14 = id === 14;
+          const st = is14 ? bay14Status : OTHER_BAYS[id]; const c = bayColor(st);
           out += `<g class="cad-bay" onclick="inspectBay(${id}, '${st}')">`;
-          out += `<rect x="${x}" y="${yPos}" width="32" height="44" rx="4" fill="${c.fill}" stroke="${c.stroke}" stroke-width="${strokeW}"/>`;
-          if (is14) {
-            out += `<rect x="${x+2}" y="${yPos+2}" width="28" height="40" rx="3" fill="none" stroke="#5eead4" stroke-width="0.9" stroke-dasharray="2 2"/>`;
-          }
+          out += `<rect x="${x}" y="${yPos}" width="32" height="44" rx="4" fill="${c.fill}" stroke="${c.stroke}" stroke-width="${is14?2.2:1.1}"/>`;
+          if (is14) out += `<rect x="${x+2}" y="${yPos+2}" width="28" height="40" rx="3" fill="none" stroke="#5eead4" stroke-width="0.9" stroke-dasharray="2 2"/>`;
           out += `<text x="${x+16}" y="${yPos+19}" text-anchor="middle" fill="${c.text}" font-size="9" font-family="monospace" font-weight="800">#${String(id).padStart(2,'0')}</text>`;
-          const dotCol = c.stroke;
-          out += `<circle cx="${x+16}" cy="${yPos+32}" r="3.2" fill="${dotCol}"/>`;
-          out += `</g>`;
+          out += `<circle cx="${x+16}" cy="${yPos+32}" r="3.2" fill="${c.stroke}"/></g>`;
         }
         container.innerHTML = out;
       };
-
-      drawRow(1, 16, topG);
-      drawRow(9, 115, botG);
-
-      // Pluma & Ruta animada
+      drawRow(1, 16, topG); drawRow(9, 115, botG);
       const barrier = document.getElementById("cad-barrier-arm");
       if (barrier) {
-        if (state.gateCheckedIn) {
-          barrier.setAttribute("x2", "72");
-          barrier.setAttribute("y2", "68");
-          barrier.setAttribute("stroke", "#22c55e");
-        } else {
-          barrier.setAttribute("x2", "52");
-          barrier.setAttribute("y2", "108");
-          barrier.setAttribute("stroke", "#ef4444");
-        }
+        barrier.setAttribute("x2", state.gateCheckedIn ? "72" : "52");
+        barrier.setAttribute("y2", state.gateCheckedIn ? "68" : "108");
+        barrier.setAttribute("stroke", state.gateCheckedIn ? "#22c55e" : "#ef4444");
       }
       const route = document.getElementById("cad-route-path");
-      if (route) {
-        route.style.opacity = state.rt ? "0.95" : "0";
-      }
+      if (route) route.style.opacity = state.rt ? "0.95" : "0";
     }
 
     function inspectBay(id, st) {
       const lbl = document.getElementById("cad-inspector-lbl");
-      if (!lbl) return;
-      lbl.textContent = id === 14
-        ? `Foco: Bahía #14 (${st} • Hardware PCB + Firestore Vivo)`
-        : `Bahía #${String(id).padStart(2,'0')}: ${st} (Nodo RS-485 Simulado)`;
+      if (lbl) lbl.textContent = id === 14 ? `Foco: Bahía #14 (${st} • Hardware PCB + Firestore Vivo)` : `Bahía #${String(id).padStart(2,'0')}: ${st} (Nodo RS-485 Simulado)`;
     }
 
     const DESTINATIONS = {
@@ -1852,61 +2075,36 @@
       tocumen: { local: "Sin locales en radio de 1 km", radiusTxt: "Fuera de cobertura (21.4 km)", guide: "", available: false }
     };
 
-    function pickDest(key) {
-      const sel = document.getElementById("sel-dest");
-      if (sel) sel.value = key;
-      onDestChange();
-    }
+    function pickDest(key) { document.getElementById("sel-dest").value = key; onDestChange(); }
+    function onDestChange() { state.destKey = document.getElementById("sel-dest").value || "calle50"; syncUI(); pushCloudState(); }
 
-    function onDestChange() {
-      state.destKey = document.getElementById("sel-dest").value || "calle50";
-      syncUI();
-      pushCloudState();
-    }
-
-    function saveProfile() {
+    async function saveProfile() {
       state.userAuthType = document.getElementById("inp-auth").value || "Gmail";
       state.userName = document.getElementById("inp-name").value.trim() || "Henry Solis";
-      state.userEmail = document.getElementById("inp-email").value.trim() || "henry.solis@gmail.com";
+      state.userEmail = document.getElementById("inp-email").value.trim().toLowerCase() || "henry.solis@gmail.com";
       state.userCar = document.getElementById("inp-car").value.trim() || "Toyota Corolla Gris";
-      state.userPlate = document.getElementById("inp-plate").value.trim() || "PA-849201";
-      state.panapassTag = document.getElementById("inp-tag").value.trim() || "ENA-9028-4412";
-      syncUI();
-      pushCloudState();
-      switchAppTab("explore");
+      state.userPlate = document.getElementById("inp-plate").value.trim().toUpperCase() || "PA-849201";
+      state.panapassTag = document.getElementById("inp-tag").value.trim().toUpperCase() || "ENA-9028-4412";
+      if (state.userEmail.endsWith("@gmail.com")) { state.gmailLinked = true; state.gmailAddress = state.userEmail; }
+      await saveAccountDoc();
+      syncUI(); pushCloudState(); switchAppTab("explore");
     }
 
     function appReserve() {
-      state.rt = true;
-      state.gateCheckedIn = false;
-      state.id = false;
+      state.rt = true; state.gateCheckedIn = false; state.id = false;
       state.qrToken = "MYS-14-" + Math.random().toString(36).slice(2, 7).toUpperCase();
       pushLog("APP [RESERVA]: BAHÍA #14 RESERVADA", { slot: 14, status: "RESERVED", user: state.userName, qr: state.qrToken });
       evaluateLocalAndPush();
     }
-
     function appScanGate() {
-      state.gateCheckedIn = true;
-      state.id = true;
+      state.gateCheckedIn = true; state.id = true;
       pushLog("PLUMA [CHECK-IN]: PANAPASS / QR VALIDADO", { gate: "PLUMA_NORTE", auth: "PanaPass_QR", tag: state.panapassTag, barrier: "OPEN" });
       evaluateLocalAndPush();
     }
-
-    function appParkCar() {
-      state.vok = true;
-      state.dist = 80;
-      state.s2 = true;
-      evaluateLocalAndPush();
-    }
-
+    function appParkCar() { state.vok = true; state.dist = 80; state.s2 = true; evaluateLocalAndPush(); }
     function appExit() {
-      state.dist = 232;
-      state.s2 = false;
-      state.rt = false;
-      state.id = false;
-      state.gateCheckedIn = false;
-      state.qrToken = "";
-      state.parkedSince = null;
+      state.dist = 232; state.s2 = false; state.rt = false; state.id = false;
+      state.gateCheckedIn = false; state.qrToken = ""; state.parkedSince = null;
       evaluateLocalAndPush();
     }
 
@@ -1919,17 +2117,12 @@
     }
     function resetFinesOnly() { state.penaltyTotal = 0; syncUI(); pushCloudState(); }
     function resetDemo() {
-      state.penaltyTotal = 0;
-      state.logs = [];
-      state.mode = "LIBRE";
-      state.qrToken = "";
-      state.parkedSince = null;
+      state.penaltyTotal = 0; state.logs = []; state.mode = "LIBRE"; state.qrToken = ""; state.parkedSince = null;
       applyPreset("free");
     }
 
     function applyPreset(mode) {
-      clearDebounce(); clearGrace();
-      state.vok = true;
+      clearDebounce(); clearGrace(); state.vok = true;
       if (mode === "free") {
         state.dist = 232; state.s2 = false; state.rt = false; state.id = false; state.gateCheckedIn = false; state.qrToken = ""; state.parkedSince = null;
       } else if (mode === "valid") {
@@ -1937,8 +2130,7 @@
         if (!state.qrToken) state.qrToken = "MYS-14-ENA90";
         if (!state.parkedSince) state.parkedSince = Date.now();
       } else if (mode === "penalty") {
-        state.holdFine = false;
-        state.dist = 80; state.s2 = true; state.rt = false; state.id = false; state.gateCheckedIn = false; state.parkedSince = null;
+        state.holdFine = false; state.dist = 80; state.s2 = true; state.rt = false; state.id = false; state.gateCheckedIn = false; state.parkedSince = null;
         state.graceStart = Date.now() - 5500;
       } else if (mode === "fail_ea") {
         state.dist = 232; state.s2 = true; state.discrepancyStart = Date.now() - 3500;
@@ -1964,11 +2156,8 @@
     function evaluateLocalAndPush() {
       const s1 = state.vok && (state.dist < 150);
       let nextMode = state.mode;
-
-      if (!state.vok) {
-        clearDebounce(); clearGrace();
-        nextMode = "FAIL_EC";
-      } else if (s1 !== state.s2) {
+      if (!state.vok) { clearDebounce(); clearGrace(); nextMode = "FAIL_EC"; }
+      else if (s1 !== state.s2) {
         clearGrace();
         if (!state.discrepancyStart) {
           state.discrepancyStart = Date.now();
@@ -1978,22 +2167,16 @@
         if (elapsed < 3000) {
           document.getElementById("debounce-bar").classList.add("active");
           document.getElementById("debounce-sec").textContent = ((3000 - elapsed) / 1000).toFixed(1);
-          syncUI();
-          return;
+          syncUI(); return;
         }
-        document.getElementById("debounce-bar").classList.remove("active");
-        if (state.debounceTimer) { clearInterval(state.debounceTimer); state.debounceTimer = null; }
+        clearDebounce();
         nextMode = (!s1 && state.s2) ? "FAIL_EA" : "FAIL_EB";
       } else {
         clearDebounce();
-        if (!s1 && !state.s2) {
-          clearGrace(); nextMode = "LIBRE"; state.parkedSince = null;
-        } else if (state.rt && state.id) {
-          clearGrace(); nextMode = "VALIDO";
-          if (!state.parkedSince) state.parkedSince = Date.now();
-        } else if (state.holdFine) {
-          clearGrace(); nextMode = "GRACIA_PAUSA";
-        } else {
+        if (!s1 && !state.s2) { clearGrace(); nextMode = "LIBRE"; state.parkedSince = null; }
+        else if (state.rt && state.id) { clearGrace(); nextMode = "VALIDO"; if (!state.parkedSince) state.parkedSince = Date.now(); }
+        else if (state.holdFine) { clearGrace(); nextMode = "GRACIA_PAUSA"; }
+        else {
           if (!state.graceStart) {
             state.graceStart = Date.now();
             if (!state.graceTimer) state.graceTimer = setInterval(() => evaluateLocalAndPush(), 200);
@@ -2003,73 +2186,91 @@
             document.getElementById("grace-bar").classList.add("active");
             document.getElementById("grace-sec").textContent = ((5000 - gElapsed) / 1000).toFixed(1);
             nextMode = "VERIFICANDO";
-            if (state.mode !== nextMode) {
-              state.mode = nextMode;
-              syncUI();
-              pushCloudState();
-            }
+            if (state.mode !== nextMode) { state.mode = nextMode; syncUI(); pushCloudState(); }
             return;
           }
-          document.getElementById("grace-bar").classList.remove("active");
-          if (state.graceTimer) { clearInterval(state.graceTimer); state.graceTimer = null; }
-          nextMode = "MULTA";
+          clearGrace(); nextMode = "MULTA";
         }
       }
 
       const prevMode = state.mode;
       state.mode = nextMode;
-
       if (prevMode !== nextMode) {
-        if (nextMode === "LIBRE") {
-          pushLog("REQ [a]: PLAZA LIBRE DETECTADA", { slot: 14, occupied: false, status: "AVAILABLE" });
-        } else if (nextMode === "VALIDO") {
-          pushLog("REQ [b+c]: OCUPACIÓN VÁLIDA CONFIRMADA", { slot: 14, occupied: true, user: state.userName, auth: "PanaPass_QR", penalty: false });
-        } else if (nextMode === "MULTA") {
-          state.penaltyTotal += 15;
-          playAlertBeep();
+        if (nextMode === "LIBRE") pushLog("REQ [a]: PLAZA LIBRE DETECTADA", { slot: 14, occupied: false, status: "AVAILABLE" });
+        else if (nextMode === "VALIDO") pushLog("REQ [b+c]: OCUPACIÓN VÁLIDA CONFIRMADA", { slot: 14, occupied: true, user: state.userName, auth: "PanaPass_QR", penalty: false });
+        else if (nextMode === "MULTA") {
+          state.penaltyTotal += 15; playAlertBeep();
           const reason = !state.rt ? "Sin reserva vigente en horario" : "Usuario ajeno en Bahia #14";
           pushLog("REQ [b+d]: INFRACCIÓN — PENALIZACIÓN $15 USD", { slot: 14, occupied: true, valid_user: false, reason, penalty_charge_usd: 15.00 }, "err");
-        } else if (nextMode === "FAIL_EA") {
-          pushLog("BONUS [e.a]: FALSO DISPONIBLE", { slot: 14, alert: "FAIL_PROOF_E_A", lock_slot: true }, "warn");
-        } else if (nextMode === "FAIL_EB") {
-          pushLog("BONUS [e.b]: FALSO OCUPADO", { slot: 14, alert: "FAIL_PROOF_E_B", lock_slot: true }, "warn");
-        } else if (nextMode === "FAIL_EC") {
-          pushLog("BONUS [e.c]: SENSOR APAGADO", { slot: 14, alert: "FAIL_PROOF_E_C", lock_slot: true }, "warn");
         }
+        else if (nextMode === "FAIL_EA") pushLog("BONUS [e.a]: FALSO DISPONIBLE", { slot: 14, alert: "FAIL_PROOF_E_A", lock_slot: true }, "warn");
+        else if (nextMode === "FAIL_EB") pushLog("BONUS [e.b]: FALSO OCUPADO", { slot: 14, alert: "FAIL_PROOF_E_B", lock_slot: true }, "warn");
+        else if (nextMode === "FAIL_EC") pushLog("BONUS [e.c]: SENSOR APAGADO", { slot: 14, alert: "FAIL_PROOF_E_C", lock_slot: true }, "warn");
       }
-
-      syncUI();
-      pushCloudState();
+      syncUI(); pushCloudState();
     }
 
     function syncUI() {
       const s1 = state.vok && (state.dist < 150);
       const shortName = state.userName.split(" ")[0] || "Henry";
 
-      // App Profile & Pass Card
-      document.getElementById("chip-user").textContent = `${state.userAuthType} • ${shortName}`;
+      // Header Auth Button + Landing Hero Live Card
+      const hAuth = document.getElementById("btn-header-auth");
+      if (hAuth) {
+        hAuth.textContent = state.isAuthenticated
+          ? `👤 ${shortName} (${state.planName})`
+          : `👤 Iniciar Sesión / Gmail`;
+        hAuth.classList.toggle("logged", state.isAuthenticated);
+      }
+
+      const hUser = document.getElementById("hero-user-lbl"); if (hUser) hUser.textContent = `${state.userName} (${state.userPlate})`;
+      const hPlan = document.getElementById("hero-plan-lbl"); if (hPlan) hPlan.textContent = `${state.planName} ($${state.planPrice.toFixed(2)}/${state.planCycle === "Anual" ? "mes*" : "mes"})`;
+      const hMail = document.getElementById("hero-email-lbl"); if (hMail) hMail.textContent = state.gmailLinked ? `✔ ${state.gmailAddress || state.userEmail}` : state.userEmail;
+      const hDist = document.getElementById("hero-dist-lbl"); if (hDist) hDist.textContent = state.vok ? `${state.dist} cm • 4.55V OK` : `0.00V CORTE`;
+      const hPill = document.getElementById("hero-bay-pill");
+      if (hPill) {
+        const stTxt = state.mode === "LIBRE" ? (state.rt ? "RESERVED" : "AVAILABLE") : state.mode;
+        hPill.textContent = stTxt;
+        hPill.className = "pill " + (state.mode === "LIBRE" ? (state.rt ? "pill-teal" : "pill-green") : (state.mode === "VALIDO" ? "pill-blue" : (state.mode === "MULTA" ? "pill-red" : "pill-amber")));
+      }
+
+      // Account Modal Fields
+      document.getElementById("acc-name-lbl").textContent = state.userName;
+      document.getElementById("acc-email-lbl").textContent = state.userEmail;
+      document.getElementById("acc-gmail-lbl").textContent = state.gmailLinked ? `✔ ${state.gmailAddress || state.userEmail}` : "No vinculado";
+      document.getElementById("acc-gmail-lbl").style.color = state.gmailLinked ? "var(--green)" : "var(--amber)";
+      document.getElementById("acc-plan-lbl").textContent = `${state.planName} ($${state.planPrice.toFixed(2)} • ${state.planCycle})`;
+      document.getElementById("acc-plate-lbl").textContent = `${state.userPlate} • ${state.panapassTag}`;
+
+      // App Profile & Billing
+      document.getElementById("chip-user").textContent = `${state.gmailLinked ? "Gmail" : state.userAuthType} • ${shortName}`;
       document.getElementById("lbl-user-name").textContent = state.userName;
       document.getElementById("lbl-user-email").textContent = state.userEmail;
       document.getElementById("lbl-user-plate").textContent = `${state.userCar} • ${state.userPlate}`;
       document.getElementById("lbl-user-tag").textContent = state.panapassTag;
+      document.getElementById("app-gmail-badge").textContent = state.gmailLinked ? "✔ Gmail Vinculado" : "Sin Gmail";
+      document.getElementById("app-gmail-badge").style.color = state.gmailLinked ? "var(--green)" : "var(--amber)";
       document.getElementById("pass-plate-lbl").textContent = state.userPlate;
       document.getElementById("pass-car-lbl").textContent = `${state.userCar} • ${state.userName}`;
       document.getElementById("pass-tag-lbl").textContent = state.panapassTag;
       document.getElementById("pass-hint-tag").textContent = state.panapassTag;
+      document.getElementById("explore-plan-lbl").textContent = state.planName;
+      document.getElementById("app-plan-title").textContent = state.planName;
+      document.getElementById("app-plan-price").textContent = `$${state.planPrice.toFixed(2)} / ${state.planCycle}`;
+      document.getElementById("app-pay-method-lbl").textContent = state.payMethod;
       document.getElementById("app-penalty-total").textContent = `$${state.penaltyTotal.toFixed(2)} USD`;
       document.getElementById("app-penalty-total").style.color = state.penaltyTotal > 0 ? "var(--red)" : "var(--green)";
 
-      // Sync input fields if closed
       if (document.activeElement?.tagName !== "INPUT") {
         document.getElementById("inp-name").value = state.userName;
         document.getElementById("inp-email").value = state.userEmail;
         document.getElementById("inp-car").value = state.userCar;
         document.getElementById("inp-plate").value = state.userPlate;
         document.getElementById("inp-tag").value = state.panapassTag;
-        document.getElementById("inp-auth").value = state.userAuthType;
+        document.getElementById("inp-auth").value = ["Gmail", "Email", "Google OAuth"].includes(state.userAuthType) ? state.userAuthType : "Gmail";
       }
 
-      // Explore Destination & Map Ring
+      // Explore Destination
       const destInfo = DESTINATIONS[state.destKey] || DESTINATIONS.calle50;
       const selDest = document.getElementById("sel-dest");
       if (selDest && selDest.value !== state.destKey) selDest.value = state.destKey;
@@ -2078,20 +2279,14 @@
       document.getElementById("map-radius-badge").textContent = `📡 ${destInfo.radiusTxt}`;
       document.getElementById("explore-avail-tag").textContent = destInfo.available ? "✔ 4 Plazas" : "✖ Sin cobertura";
       document.getElementById("explore-avail-tag").style.color = destInfo.available ? "var(--green)" : "var(--red)";
-
       const ring = document.getElementById("map-range-ring");
       if (ring) {
         ring.setAttribute("stroke", destInfo.available ? "#00b49d" : "#ef4444");
         ring.setAttribute("fill", destInfo.available ? "rgba(0,180,157,0.10)" : "rgba(239,68,68,0.12)");
       }
-
       const navBox = document.getElementById("indoor-nav-box");
-      if (state.rt && destInfo.available) {
-        navBox.style.display = "block";
-        document.getElementById("indoor-nav-txt").textContent = destInfo.guide;
-      } else {
-        navBox.style.display = "none";
-      }
+      if (state.rt && destInfo.available) { navBox.style.display = "block"; document.getElementById("indoor-nav-txt").textContent = destInfo.guide; }
+      else navBox.style.display = "none";
 
       const qrTokenText = state.rt ? (state.qrToken || "MYS-14-ACTIVO") : "";
       document.getElementById("qr-token-lbl").textContent = qrTokenText ? `QR: ${qrTokenText}` : "Sin código QR generado";
@@ -2103,12 +2298,9 @@
       if (parkBtn) parkBtn.disabled = !state.gateCheckedIn || state.mode === "VALIDO";
       document.getElementById("btn-exit").disabled = !(state.rt || s1 || state.s2);
 
-      const bayLabel = state.rt
-        ? (state.mode === "VALIDO" ? "Bahía #14 (Confirmada)" : "Bahía #14 (Reservada)")
-        : (state.mode === "MULTA" ? "Ocupada sin autorización" : "Bahía #14");
+      const bayLabel = state.rt ? (state.mode === "VALIDO" ? "Bahía #14 (Confirmada)" : "Bahía #14 (Reservada)") : (state.mode === "MULTA" ? "Ocupada sin autorización" : "Bahía #14");
       document.getElementById("app-slot-badge").textContent = bayLabel;
       document.getElementById("pass-bay-lbl").textContent = bayLabel;
-
       document.getElementById("gate-status-txt").innerHTML = state.gateCheckedIn
         ? "<strong style='color:var(--green)'>✔ PanaPass / QR Validado — Barrera Abierta</strong>"
         : (state.rt ? "Reserva activa. Escanea al llegar a la pluma:" : "Sin reserva activa");
@@ -2119,101 +2311,74 @@
       document.getElementById("s1-state-lbl").textContent = !state.vok ? "Sin señal" : (s1 ? "1 (Auto <150cm)" : "0 (Despejado)");
       document.getElementById("s1-state-lbl").style.color = s1 ? "var(--blue)" : "var(--green)";
       document.getElementById("chk-hold-fine").checked = state.holdFine;
-
       const setBtn = (id, valId, flag, txtOn, txtOff, isFault = false) => {
-        const b = document.getElementById(id);
-        document.getElementById(valId).textContent = flag ? "1" : "0";
-        b.textContent = flag ? txtOn : txtOff;
-        b.className = "toggle-btn " + (flag ? "t-on" : (isFault ? "t-fault" : "t-off"));
+        const b = document.getElementById(id); document.getElementById(valId).textContent = flag ? "1" : "0";
+        b.textContent = flag ? txtOn : txtOff; b.className = "toggle-btn " + (flag ? "t-on" : (isFault ? "t-fault" : "t-off"));
       };
       setBtn("btn-s2", "val-s2", state.s2, "Auto Detectado (1)", "Libre (0)");
       setBtn("btn-rt", "val-rt", state.rt, "Reserva Activa (1)", "Sin Reserva (0)");
       setBtn("btn-id", "val-id", state.id, "PanaPass Match (1)", "No Validado (0)");
       setBtn("btn-vok", "val-vok", state.vok, "Energía OK (1)", "SENSOR APAGADO (0)", true);
 
-      // Hardware Graphic
       const car = document.getElementById("car-graphic");
-      const gndPad = document.getElementById("ground-sensor");
       document.getElementById("ultra-waves").style.opacity = state.vok ? "1" : "0.08";
-      gndPad.classList.toggle("active", state.s2 && state.vok);
+      document.getElementById("ground-sensor").classList.toggle("active", state.s2 && state.vok);
       document.getElementById("pcb-vok-badge").textContent = state.vok ? "V_OK: 4.55V OK" : "V_OK: 0.00V CORTE";
       document.getElementById("pcb-vok-badge").style.color = state.vok ? "#5eead4" : "#f87171";
       car.classList.toggle("hidden", !(s1 || state.s2));
 
-      ["led-verde", "led-azul", "led-rojo", "led-ambar", "led-buzzer"].forEach(id => {
-        document.getElementById(id).className = "led-bulb";
-      });
+      ["led-verde", "led-azul", "led-rojo", "led-ambar", "led-buzzer"].forEach(id => { document.getElementById(id).className = "led-bulb"; });
       document.getElementById("bz-txt").textContent = "D3 Buzzer";
 
-      const lamp = document.getElementById("bay-lamp");
-      const carLbl = document.getElementById("car-label");
-      const appBanner = document.getElementById("app-banner");
-      const dbStatus = document.getElementById("db-slot14-status");
-      const dbUser = document.getElementById("db-slot14-user");
-      const dbFine = document.getElementById("db-slot14-fine");
+      const lamp = document.getElementById("bay-lamp"); const carLbl = document.getElementById("car-label");
+      const appBanner = document.getElementById("app-banner"); const dbStatus = document.getElementById("db-slot14-status");
+      const dbUser = document.getElementById("db-slot14-user"); const dbFine = document.getElementById("db-slot14-fine");
       const adminBox = document.getElementById("admin-alert-box");
-
       dbFine.textContent = `$${state.penaltyTotal.toFixed(2)}`;
 
-      // Update KPI Cards
+      // KPIs
       const occCount = (state.mode === "LIBRE") ? 10 : 11;
-      const pct = Math.round((occCount / 16) * 100);
-      document.getElementById("kpi-occ").textContent = `${occCount} / 16 (${pct}%)`;
-      document.getElementById("kpi-occ-sub").textContent = state.mode === "LIBRE"
-        ? "Bahía #14 Disponible • Torre Central"
-        : `Bahía #14: ${state.mode} • Torre Central`;
-
+      document.getElementById("kpi-occ").textContent = `${occCount} / 16 (${Math.round((occCount/16)*100)}%)`;
+      document.getElementById("kpi-occ-sub").textContent = state.mode === "LIBRE" ? "Bahía #14 Disponible • Torre Central" : `Bahía #14: ${state.mode} • Torre Central`;
       const baseRev = 359.88 + state.penaltyTotal;
       document.getElementById("kpi-rev").textContent = `$${baseRev.toFixed(2)}`;
       document.getElementById("kpi-rev-sub").textContent = `12 pases activos + $${state.penaltyTotal.toFixed(2)} en multas`;
-
       const isFault = ["FAIL_EA", "FAIL_EB", "FAIL_EC"].includes(state.mode);
       document.getElementById("kpi-health").textContent = isFault ? "15/16 ALERTA" : "16/16 OK";
       document.getElementById("kpi-health-sub").textContent = isFault ? `Falla detectada: ${state.mode}` : "Bus MAX485 • 4.55V Nominal";
       document.getElementById("kpi-health-card").className = "kpi-card " + (isFault ? "kpi-amber" : "");
-
-      document.getElementById("kpi-auth").textContent = state.mode === "MULTA" ? "INFRACCIÓN"
-        : (state.gateCheckedIn ? "AUTORIZADO" : (state.rt ? "QR LISTO" : "Listo (18ms)"));
+      document.getElementById("kpi-auth").textContent = state.mode === "MULTA" ? "INFRACCIÓN" : (state.gateCheckedIn ? "AUTORIZADO" : (state.rt ? "QR LISTO" : "Listo (18ms)"));
       document.getElementById("kpi-auth-sub").textContent = `${state.panapassTag} • ${state.userPlate}`;
       document.getElementById("kpi-auth-card").className = "kpi-card " + (state.mode === "MULTA" ? "kpi-red" : "kpi-blue");
 
-      // Mode visuals
       if (state.mode === "LIBRE") {
         document.getElementById("led-verde").classList.add("on-green");
-        lamp.textContent = state.rt
-          ? (state.gateCheckedIn ? "SEMÁFORO: VERDE (EN CAMINO)" : "SEMÁFORO: VERDE (RESERVADA)")
-          : "SEMÁFORO: VERDE (LIBRE)";
+        lamp.textContent = state.rt ? (state.gateCheckedIn ? "SEMÁFORO: VERDE (EN CAMINO)" : "SEMÁFORO: VERDE (RESERVADA)") : "SEMÁFORO: VERDE (LIBRE)";
         lamp.style.background = state.rt ? "var(--teal-dark)" : "var(--green)";
-        appBanner.style.cssText = state.rt
-          ? "background:#ccfbf1; color:#0f766e; border-color:#5eead4;"
-          : "background:#dcfce7; color:#166534; border-color:#86efac;";
+        appBanner.style.cssText = state.rt ? "background:#ccfbf1; color:#0f766e; border-color:#5eead4;" : "background:#dcfce7; color:#166534; border-color:#86efac;";
         appBanner.innerHTML = state.rt
           ? (state.gateCheckedIn
               ? `<span>🟢 Barrera Abierta • Dirígete a #14</span><span id="app-session-timer" style="font-family:var(--font-mono); font-size:10px;">Check-in ✔</span>`
               : `<span>🟢 Bahía #14 RESERVADA</span><span id="app-session-timer" style="font-family:var(--font-mono); font-size:10px;">QR Activo</span>`)
           : `<span>🟢 Bahía #14 Disponible</span><span id="app-session-timer" style="font-family:var(--font-mono); font-size:10px;">${activeRoom || "Torre Central"}</span>`;
-        dbStatus.innerHTML = state.rt
-          ? `<span class='pill pill-teal'>${state.gateCheckedIn ? "CHECK_IN_OK" : "RESERVED"}</span>`
-          : "<span class='pill pill-green'>AVAILABLE</span>";
+        dbStatus.innerHTML = state.rt ? `<span class='pill pill-teal'>${state.gateCheckedIn ? "CHECK_IN_OK" : "RESERVED"}</span>` : "<span class='pill pill-green'>AVAILABLE</span>";
         dbUser.textContent = state.rt ? `Reservado (${shortName})` : "—";
         adminBox.className = "admin-box alert-ok";
         adminBox.innerHTML = state.rt
-          ? `<strong>Reserva Activa en Curso:</strong><br/>Bahía #14 apartada para ${state.userName} (${state.qrToken || "QR"}). ${state.gateCheckedIn ? "Pluma Norte abierta — vehículo en camino a la bahía." : "Esperando escaneo QR/PanaPass en entrada."}`
+          ? `<strong>Reserva Activa en Curso:</strong><br/>Bahía #14 apartada para ${state.userName} (${state.qrToken || "QR"}). ${state.gateCheckedIn ? "Pluma Norte abierta — vehículo en camino." : "Esperando lectura QR/PanaPass."}`
           : "<strong>Consola Admin / Cloud:</strong><br/>Bahía #14 libre y operativa. Sincronizada con Firestore.";
       } else if (state.mode === "VALIDO") {
         document.getElementById("led-azul").classList.add("on-blue");
-        lamp.textContent = "SEMÁFORO: AZUL (OCUPADO VÁLIDO)";
-        lamp.style.background = "var(--blue)";
+        lamp.textContent = "SEMÁFORO: AZUL (OCUPADO VÁLIDO)"; lamp.style.background = "var(--blue)";
         carLbl.textContent = `${state.userPlate} (VÁLIDO)`;
         appBanner.style.cssText = "background:#dbeafe; color:#1e40af; border-color:#93c5fd;";
         appBanner.innerHTML = `<span>🔵 Estacionado en #14 ✔</span><span id="app-session-timer" style="font-family:var(--font-mono); font-size:10px;">⏱ 00:00</span>`;
         dbStatus.innerHTML = "<span class='pill pill-blue'>OCCUPIED_OK</span>";
         dbUser.textContent = state.userName;
         adminBox.className = "admin-box alert-ok";
-        adminBox.innerHTML = "<strong>Consola Admin / Cloud:</strong><br/>Check-in válido vía PanaPass/QR. Estancia cubierta por suscripción.";
+        adminBox.innerHTML = `<strong>Consola Admin / Cloud:</strong><br/>Check-in válido de ${state.userName} (${state.planName}). Estancia cubierta sin taquilla.`;
       } else if (state.mode === "VERIFICANDO" || state.mode === "GRACIA_PAUSA") {
-        lamp.textContent = state.mode === "GRACIA_PAUSA" ? "COBRO PAUSADO" : "VALIDANDO PANAPASS...";
-        lamp.style.background = "#ea580c";
+        lamp.textContent = state.mode === "GRACIA_PAUSA" ? "COBRO PAUSADO" : "VALIDANDO PANAPASS..."; lamp.style.background = "#ea580c";
         carLbl.textContent = "VERIFICANDO ID...";
         appBanner.style.cssText = "background:#ffedd5; color:#9a3412; border-color:#fdba74;";
         appBanner.innerHTML = `<span>⏳ Verificando vehículo en #14...</span><span id="app-session-timer" style="font-family:var(--font-mono); font-size:10px;">Gracia 5s</span>`;
@@ -2225,37 +2390,28 @@
         document.getElementById("led-rojo").classList.add("on-red");
         document.getElementById("led-buzzer").classList.add("on-red");
         document.getElementById("bz-txt").textContent = "🔊 ALARMA";
-        lamp.textContent = "SEMÁFORO: ROJO (MULTA)";
-        lamp.style.background = "var(--red)";
+        lamp.textContent = "SEMÁFORO: ROJO (MULTA)"; lamp.style.background = "var(--red)";
         carLbl.textContent = "NO AUTORIZADO";
         appBanner.style.cssText = "background:#fee2e2; color:#991b1b; border-color:#fca5a5;";
-        appBanner.innerHTML = `<span>🚨 MULTA $15.00 USD (Bahía #14)</span><span id="app-session-timer" style="font-family:var(--font-mono); font-size:10px;">Cargo Visa</span>`;
+        appBanner.innerHTML = `<span>🚨 MULTA $15.00 USD (Bahía #14)</span><span id="app-session-timer" style="font-family:var(--font-mono); font-size:10px;">Cargo ${state.payMethod}</span>`;
         dbStatus.innerHTML = "<span class='pill pill-red'>VIOLATION</span>";
         dbUser.textContent = "Infractor";
-        const fineCause = !state.rt
-          ? "Ocupación sin reserva vigente para esta franja horaria."
-          : "Bahía #14 reservada, pero vehículo no validado (PanaPass/QR no coincide).";
+        const fineCause = !state.rt ? "Ocupación sin reserva vigente para esta franja horaria." : "Bahía #14 reservada, pero vehículo no validado.";
         adminBox.className = "admin-box alert-red";
         adminBox.innerHTML = `<strong>🚨 Cargo Automático Aplicado ($15.00 USD):</strong><br/>${fineCause}`;
       } else {
         document.getElementById("led-ambar").classList.add("on-amber");
-        lamp.textContent = "SEMÁFORO: ÁMBAR (FAIL-PROOF)";
-        lamp.style.background = "var(--amber)";
+        lamp.textContent = "SEMÁFORO: ÁMBAR (FAIL-PROOF)"; lamp.style.background = "var(--amber)";
         appBanner.style.cssText = "background:#fef3c7; color:#92400e; border-color:#fcd34d;";
         appBanner.innerHTML = `<span>🔧 Bahía #14 en Mantenimiento</span><span id="app-session-timer" style="font-family:var(--font-mono); font-size:10px;">${state.mode}</span>`;
         dbStatus.innerHTML = "<span class='pill pill-amber'>FAULT_LOCKED</span>";
         dbUser.textContent = "Bloqueo Admin";
-        const msgMap = {
-          FAIL_EA: "e.a: Sensor S1 Libre pero S2 (suelo) detecta auto.",
-          FAIL_EB: "e.b: Sensor S1 Ocupado pero S2 (suelo) marca Libre.",
-          FAIL_EC: "e.c: Corte eléctrico V_OK=0 o sensor sin señal Echo."
-        };
+        const msgMap = { FAIL_EA: "e.a: Sensor S1 Libre pero S2 (suelo) detecta auto.", FAIL_EB: "e.b: Sensor S1 Ocupado pero S2 marca Libre.", FAIL_EC: "e.c: Corte eléctrico V_OK=0 o sin señal Echo." };
         adminBox.className = "admin-box alert-amber";
         adminBox.innerHTML = `<strong>⚠ ALERTA FAIL-PROOF (${state.mode}):</strong><br/>${msgMap[state.mode] || "Falla detectada"}`;
       }
 
-      renderCadFloorplan();
-      renderLogs();
+      renderCadFloorplan(); renderLogs();
     }
 
     function switchAppTab(tab) {
@@ -2264,7 +2420,6 @@
         document.getElementById(`nav-${t}`).classList.toggle("active", t === tab);
       });
     }
-
     function switchNocTab(tab) {
       document.getElementById("noc-pane-ops").classList.toggle("active", tab === "ops");
       document.getElementById("noc-pane-json").classList.toggle("active", tab === "json");
@@ -2273,31 +2428,43 @@
     }
 
     function setViewMode(view) {
+      const landing = document.getElementById("landing-view");
+      const kpi = document.getElementById("kpi-strip");
       const ws = document.getElementById("workspace");
+      const presets = document.getElementById("demo-presets-bar");
       const pApp = document.getElementById("panel-app");
       const pPcb = document.getElementById("panel-pcb");
       const pDb = document.getElementById("panel-db");
 
-      ["tab-all", "tab-app", "tab-pcb", "tab-db"].forEach(id => document.getElementById(id).classList.remove("active"));
-      ws.className = "workspace";
+      ["tab-home", "tab-all", "tab-app", "tab-pcb", "tab-db"].forEach(id => document.getElementById(id).classList.remove("active"));
       document.body.classList.remove("mobile-pwa");
+      landing.classList.remove("active");
+      kpi.classList.add("hidden");
+      ws.className = "workspace hidden";
+      presets.classList.add("hidden");
 
-      if (view === "app") {
+      if (view === "home") {
+        document.getElementById("tab-home").classList.add("active");
+        landing.classList.add("active");
+      } else if (view === "app") {
         document.getElementById("tab-app").classList.add("active");
         document.body.classList.add("mobile-pwa");
+        ws.className = "workspace";
         pApp.classList.remove("hidden"); pPcb.classList.add("hidden"); pDb.classList.add("hidden");
       } else if (view === "pcb") {
         document.getElementById("tab-pcb").classList.add("active");
-        ws.classList.add("single-pcb");
+        kpi.classList.remove("hidden"); ws.className = "workspace single-pcb"; presets.classList.remove("hidden");
         pApp.classList.add("hidden"); pPcb.classList.remove("hidden"); pDb.classList.add("hidden");
       } else if (view === "db") {
         document.getElementById("tab-db").classList.add("active");
-        ws.classList.add("single-mode");
+        kpi.classList.remove("hidden"); ws.className = "workspace single-mode"; presets.classList.remove("hidden");
         pApp.classList.add("hidden"); pPcb.classList.add("hidden"); pDb.classList.remove("hidden");
       } else {
         document.getElementById("tab-all").classList.add("active");
+        kpi.classList.remove("hidden"); ws.className = "workspace"; presets.classList.remove("hidden");
         pApp.classList.remove("hidden"); pPcb.classList.remove("hidden"); pDb.classList.remove("hidden");
       }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function exportCSV() {
@@ -2306,50 +2473,33 @@
       if (rows.length === 1) rows.push([new Date().toLocaleTimeString(), `Estado actual: ${state.mode}`, `{slot:14, fine:${state.penaltyTotal}}`]);
       const csv = rows.map(r => r.map(v => `"${v}"`).join(",")).join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `myspot_reporte_bahia14_${Date.now()}.csv`;
-      a.click();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `myspot_reporte_bahia14_${Date.now()}.csv`; a.click();
     }
 
-    // PWA Install & Service Worker
     let deferredPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      const btn = document.getElementById("btn-install-pwa");
-      if (btn) btn.classList.add("visible");
+      e.preventDefault(); deferredPrompt = e;
+      const btn = document.getElementById("btn-install-pwa"); if (btn) btn.classList.add("visible");
     });
-
     async function installPWA() {
       if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
+      deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null;
       document.getElementById("btn-install-pwa").classList.remove("visible");
     }
-
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    }
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
 
     function copyPhoneLink() {
       const base = window.location.href.split("?")[0];
       const url = activeRoom ? `${base}?view=app&room=${encodeURIComponent(activeRoom)}` : `${base}?view=app`;
-      navigator.clipboard?.writeText(url).then(() => {
-        alert("Link de App Celular copiado:\n" + url);
-      }).catch(() => {
-        prompt("Copia este link para abrir en el celular:", url);
-      });
+      navigator.clipboard?.writeText(url).then(() => alert("Link App Celular copiado:\n" + url)).catch(() => prompt("Copia este link:", url));
     }
 
     function switchRoomPrompt() {
-      const val = prompt("Escribe el código de sala privada (ej: expo14) o déjalo vacío para la sala pública:", activeRoom || "expo14");
+      const val = prompt("Código de sala privada (ej: expo14) o vacío para pública:", activeRoom || "expo14");
       if (val === null) return;
       const clean = val.trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24);
       const nextParams = new URLSearchParams(window.location.search);
-      if (clean) nextParams.set("room", clean);
-      else nextParams.delete("room");
+      if (clean) nextParams.set("room", clean); else nextParams.delete("room");
       if (document.body.classList.contains("mobile-pwa")) nextParams.set("view", "app");
       const qs = nextParams.toString();
       window.location.href = window.location.pathname + (qs ? "?" + qs : "");
@@ -2359,24 +2509,45 @@
       applyPreset, resetDemo, resetFinesOnly, appReserve, appScanGate, appParkCar, appExit,
       onSliderChange, toggleInput, onHoldFineChange, clearLog, setViewMode,
       copyPhoneLink, switchRoomPrompt, saveProfile, installPWA, onDestChange,
-      pickDest, switchAppTab, switchNocTab, inspectBay, exportCSV
+      pickDest, switchAppTab, switchNocTab, inspectBay, exportCSV,
+      openAuthModal, closeModal, switchAuthModalTab, submitLogin, submitRegister,
+      signInWithGoogleAction, linkManualGmail, logoutUser, setBillingCycle,
+      openCheckout, togglePayFields, confirmCheckout
     });
 
-    // Fecha por defecto
     const dateInput = document.getElementById("inp-date");
     if (dateInput && !dateInput.value) {
-      const now = new Date();
-      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      const now = new Date(); now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
       dateInput.value = now.toISOString().slice(0, 10);
     }
 
-    // Vista inicial
+    // Vista inicial según parámetro ?view=
     const vParam = params.get("view");
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-    if (["app", "pcb", "db"].includes(vParam)) setViewMode(vParam);
+    if (vParam === "noc") setViewMode("all");
+    else if (["all", "app", "pcb", "db", "home"].includes(vParam)) setViewMode(vParam);
     else if (isStandalone) setViewMode("app");
+    else setViewMode("home");
 
-    // Sincronización Firestore
+    // Restaurar sesión guardada en este navegador si existe
+    (async function restoreSession() {
+      try {
+        const savedEmail = localStorage.getItem("myspot_session_email");
+        if (savedEmail) {
+          const snap = await getDoc(doc(db, "myspot_bays", emailKey(savedEmail)));
+          if (snap.exists()) applyUserProfileToState(snap.data());
+        }
+      } catch (_) {}
+      onAuthStateChanged(auth, async (u) => {
+        if (u && u.email) {
+          const snap = await getDoc(doc(db, "myspot_bays", emailKey(u.email)));
+          if (snap.exists()) applyUserProfileToState(snap.data());
+          else applyUserProfileToState({ email: u.email, userName: u.displayName || u.email.split("@")[0], userAuthType: "Google OAuth", gmailLinked: true, gmailAddress: u.email });
+        }
+      });
+    })();
+
+    // Sincronización Firestore Bahía #14
     (async function initCloud() {
       try {
         const snap = await getDoc(bayRef);
@@ -2394,12 +2565,19 @@
           state.gateCheckedIn = !!d.gateCheckedIn;
           state.penaltyTotal = Number(d.penaltyTotal ?? 0);
           state.holdFine = !!d.holdFine;
-          state.userAuthType = d.userAuthType || "Gmail";
-          state.userName = d.userName || "Henry Solis";
-          state.userEmail = d.userEmail || "henry.solis@gmail.com";
-          state.userCar = d.userCar || "Toyota Corolla Gris";
-          state.userPlate = d.userPlate || "PA-849201";
-          state.panapassTag = d.panapassTag || "ENA-9028-4412";
+          state.userAuthType = d.userAuthType || state.userAuthType;
+          state.userName = d.userName || state.userName;
+          state.userEmail = d.userEmail || state.userEmail;
+          state.userCar = d.userCar || state.userCar;
+          state.userPlate = d.userPlate || state.userPlate;
+          state.panapassTag = d.panapassTag || state.panapassTag;
+          if (d.gmailLinked !== undefined) state.gmailLinked = !!d.gmailLinked;
+          if (d.gmailAddress) state.gmailAddress = d.gmailAddress;
+          if (d.planId) state.planId = d.planId;
+          if (d.planName) state.planName = d.planName;
+          if (d.planPrice !== undefined) state.planPrice = Number(d.planPrice);
+          if (d.planCycle) state.planCycle = d.planCycle;
+          if (d.payMethod) state.payMethod = d.payMethod;
           state.destKey = d.destKey || "calle50";
           state.qrToken = d.qrToken || "";
           state.mode = d.mode || "LIBRE";
@@ -2408,7 +2586,7 @@
           syncUI();
         }, (err) => {
           console.error(err);
-          setCloudBadge(false, "Error Firestore (Modo Local)");
+          setCloudBadge(false, "Error Firestore (Local)");
         });
       } catch (e) {
         console.error(e);
