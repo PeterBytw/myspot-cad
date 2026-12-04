@@ -1323,6 +1323,21 @@
 
       <div id="auth-modal-msg" class="modal-msg"></div>
 
+      <!-- INLINE GMAIL LINK / SIGN-IN CARD (MOBILE-SAFE FALLBACK) -->
+      <div id="gmail-inline-box" style="display:none; background:#eff6ff; border:1px solid #93c5fd; border-radius:12px; padding:12px; margin:10px 0;">
+        <div style="font-size:12px; font-weight:800; color:#1e3a8a; margin-bottom:4px;">🔵 Vincular / Entrar con tu Correo Gmail</div>
+        <div style="font-size:11px; color:#334155; margin-bottom:8px; line-height:1.4;">
+          El popup nativo de Google requiere habilitar <em>Google Sign-In</em> y <code>peterbytw.github.io</code> en Firebase Console. Escribe tu Gmail aquí para vincularlo e iniciar sesión al instante en Firestore:
+        </div>
+        <label class="field-lbl">Tu correo Gmail</label>
+        <input id="gmail-inline-email" type="email" class="modal-input" placeholder="tunombre@gmail.com" />
+        <label class="field-lbl">Tu nombre (si es cuenta nueva)</label>
+        <input id="gmail-inline-name" type="text" class="modal-input" placeholder="Ej. Pedro Solís" />
+        <button class="btn-cta-primary" style="width:100%; padding:9px; font-size:12px;" onclick="submitInlineGmail()">
+          ✔ Confirmar y Vincular Gmail
+        </button>
+      </div>
+
       <div id="auth-tabs-bar" class="modal-tabs">
         <button id="atab-login" class="modal-tab active" onclick="switchAuthModalTab('login')">Iniciar Sesión</button>
         <button id="atab-register" class="modal-tab" onclick="switchAuthModalTab('register')">Crear Cuenta</button>
@@ -1650,6 +1665,8 @@
 
     function openAuthModal(tab = "auto") {
       showModalMsg("auth-modal-msg", "");
+      const gib = document.getElementById("gmail-inline-box");
+      if (gib) gib.style.display = "none";
       if (tab === "auto" || tab === "account") {
         switchAuthModalTab(state.isAuthenticated ? "account" : "login");
       } else {
@@ -1663,6 +1680,8 @@
     }
 
     function switchAuthModalTab(tab) {
+      const gib = document.getElementById("gmail-inline-box");
+      if (gib) gib.style.display = "none";
       const isAcc = tab === "account";
       document.getElementById("auth-tabs-bar").style.display = isAcc ? "none" : "grid";
       document.getElementById("auth-pane-login").style.display = tab === "login" ? "block" : "none";
@@ -1797,31 +1816,48 @@
         setTimeout(() => closeModal("auth-modal"), 900);
       } catch (err) {
         console.warn("Google Popup fallback notice:", err.code);
-        const typed = prompt(
-          "Para conectar Google OAuth directo también puedes habilitar Google en Firebase Console (Authentication > Sign-in method).\n\nMientras tanto, escribe tu correo Gmail para vincularlo directamente a tu cuenta MySpot en Firestore:",
-          state.gmailAddress || (state.userEmail.endsWith("@gmail.com") ? state.userEmail : "")
-        );
-        if (typed && typed.trim().includes("@")) {
-          const clean = typed.trim().toLowerCase();
-          state.gmailLinked = true;
-          state.gmailAddress = clean;
-          state.userAuthType = "Gmail Vinculado";
-          if (!state.isAuthenticated) {
-            state.userEmail = clean;
-            state.userName = clean.split("@")[0].replace(/[._]/g, " ").replace(/\b\w/g, c => c.toUpperCase());
-            state.isAuthenticated = true;
-            try { localStorage.setItem("myspot_session_email", clean); } catch (_) {}
-          }
-          await saveAccountDoc();
-          syncUI();
-          pushLog("AUTH [GMAIL]: CUENTA GMAIL VINCULADA", { user: state.userName, gmail: clean });
-          await pushCloudState();
-          showModalMsg("auth-modal-msg", `✔ Gmail vinculado: ${clean}`, false);
-          setTimeout(() => closeModal("auth-modal"), 800);
-        } else {
-          showModalMsg("auth-modal-msg", "Vinculación cancelada o dominio pendiente en Firebase Console.", true);
+        const gib = document.getElementById("gmail-inline-box");
+        const gIn = document.getElementById("gmail-inline-email");
+        const gNm = document.getElementById("gmail-inline-name");
+        if (gIn) gIn.value = state.gmailAddress || (state.userEmail.endsWith("@gmail.com") ? state.userEmail : "");
+        if (gNm) gNm.value = state.isAuthenticated ? state.userName : "";
+        if (gib) gib.style.display = "block";
+        showModalMsg("auth-modal-msg", "Usa el cuadro azul de abajo para vincular/entrar con tu Gmail directamente (sin bloqueo de popup).", false);
+      }
+    }
+
+    async function submitInlineGmail() {
+      const clean = (document.getElementById("gmail-inline-email").value || "").trim().toLowerCase();
+      const customName = (document.getElementById("gmail-inline-name").value || "").trim();
+      if (!clean.includes("@")) {
+        return showModalMsg("auth-modal-msg", "Escribe un correo Gmail válido (ej. tunombre@gmail.com).", true);
+      }
+      showModalMsg("auth-modal-msg", "Vinculando cuenta Gmail en Firestore...", false);
+
+      const accRef = doc(db, "myspot_bays", emailKey(clean));
+      const existing = await getDoc(accRef);
+      if (existing.exists() && !state.isAuthenticated) {
+        applyUserProfileToState({ ...existing.data(), gmailLinked: true, gmailAddress: clean, userAuthType: "Gmail Vinculado" });
+      } else {
+        state.gmailLinked = true;
+        state.gmailAddress = clean;
+        state.userAuthType = "Gmail Vinculado";
+        if (!state.isAuthenticated) {
+          state.userEmail = clean;
+          state.userName = customName || clean.split("@")[0].replace(/[._]/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+          state.isAuthenticated = true;
+          try { localStorage.setItem("myspot_session_email", clean); } catch (_) {}
         }
       }
+
+      await saveAccountDoc();
+      syncUI();
+      pushLog("AUTH [GMAIL]: CUENTA GMAIL VINCULADA", { user: state.userName, gmail: clean });
+      await pushCloudState();
+      const gib = document.getElementById("gmail-inline-box");
+      if (gib) gib.style.display = "none";
+      showModalMsg("auth-modal-msg", `✔ Gmail vinculado con éxito: ${clean}`, false);
+      setTimeout(() => closeModal("auth-modal"), 800);
     }
 
     async function linkManualGmail() {
@@ -2511,7 +2547,7 @@
       copyPhoneLink, switchRoomPrompt, saveProfile, installPWA, onDestChange,
       pickDest, switchAppTab, switchNocTab, inspectBay, exportCSV,
       openAuthModal, closeModal, switchAuthModalTab, submitLogin, submitRegister,
-      signInWithGoogleAction, linkManualGmail, logoutUser, setBillingCycle,
+      signInWithGoogleAction, submitInlineGmail, linkManualGmail, logoutUser, setBillingCycle,
       openCheckout, togglePayFields, confirmCheckout
     });
 
