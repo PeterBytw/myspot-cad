@@ -2,8 +2,15 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>MySpot Cloud — App Móvil + PCB Bahía #14 + Firestore en Vivo</title>
+  <meta name="theme-color" content="#0f2043" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MySpot" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
     :root {
       --navy: #0f2043;
@@ -562,6 +569,69 @@
     .log-time { color: #94a3b8; }
     .log-warn { color: #fbbf24; }
     .log-err  { color: #f87171; }
+
+    /* Modo App Nativa PWA (?view=app o instalada en celular) */
+    .mobile-only-bar { display: none; }
+    body.mobile-pwa {
+      background: #f8fafc;
+    }
+    body.mobile-pwa header { display: none; }
+    body.mobile-pwa .workspace {
+      padding: 0;
+      margin: 0;
+      max-width: 100%;
+      grid-template-columns: 1fr;
+    }
+    body.mobile-pwa #panel-app {
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      background: transparent;
+    }
+    body.mobile-pwa #panel-app .panel-header { display: none; }
+    body.mobile-pwa #panel-app .panel-body { padding: 0; }
+    body.mobile-pwa .phone-frame {
+      background: transparent;
+      border-radius: 0;
+      padding: 0;
+      box-shadow: none;
+      min-height: 100dvh;
+    }
+    body.mobile-pwa .phone-notch { display: none; }
+    body.mobile-pwa .phone-screen {
+      border-radius: 0;
+      min-height: 100dvh;
+      padding: 14px 16px 24px;
+      gap: 12px;
+      max-width: 520px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    body.mobile-pwa .mobile-only-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 8px;
+    }
+    .install-pwa-btn {
+      display: none;
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(90deg, #0f2043, #00a896);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .install-pwa-btn.visible { display: block; }
+    .mobile-cloud-dot {
+      font-size: 11px;
+      text-align: center;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -670,6 +740,14 @@
 
             <div id="app-banner" class="app-status-banner" style="background:#dcfce7; color:#166534; border-color:#16a34a;">
               Bahía #14 DISPONIBLE para reservar
+            </div>
+
+            <div class="mobile-only-bar">
+              <button id="btn-install-pwa" class="install-pwa-btn" onclick="installPWA()">📲 Instalar App MySpot en mi celular</button>
+              <div id="mobile-cloud-status" class="mobile-cloud-dot">🟢 Conectado en tiempo real • MySpot Panamá</div>
+              <button class="btn-app outline" style="font-size:11px; padding:6px; border-color:#cbd5e1; color:#64748b;" onclick="setViewMode('all')">
+                Cambiar a Vista Completa (PC / Hardware PCB)
+              </button>
             </div>
           </div>
         </div>
@@ -864,6 +942,8 @@
       const el = document.getElementById("cloud-pill");
       el.textContent = text;
       el.className = "status-pill" + (online ? " online" : "");
+      const mEl = document.getElementById("mobile-cloud-status");
+      if (mEl) mEl.textContent = text;
     }
 
     async function pushCloudState() {
@@ -1259,10 +1339,11 @@
 
       ["tab-all", "tab-app", "tab-pcb", "tab-db"].forEach(id => document.getElementById(id).classList.remove("active"));
       ws.className = "workspace";
+      document.body.classList.remove("mobile-pwa");
 
       if (view === "app") {
         document.getElementById("tab-app").classList.add("active");
-        ws.classList.add("single-mode");
+        document.body.classList.add("mobile-pwa");
         pApp.classList.remove("hidden"); pPcb.classList.add("hidden"); pDb.classList.add("hidden");
       } else if (view === "pcb") {
         document.getElementById("tab-pcb").classList.add("active");
@@ -1276,6 +1357,27 @@
         document.getElementById("tab-all").classList.add("active");
         pApp.classList.remove("hidden"); pPcb.classList.remove("hidden"); pDb.classList.remove("hidden");
       }
+    }
+
+    // PWA Service Worker & Install Prompt
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById("btn-install-pwa");
+      if (btn) btn.classList.add("visible");
+    });
+
+    async function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById("btn-install-pwa").classList.remove("visible");
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
 
     function copyPhoneLink() {
@@ -1292,13 +1394,15 @@
     Object.assign(window, {
       applyPreset, resetDemo, resetFinesOnly, appReserve, appScanGate, appExit,
       onSliderChange, toggleInput, onHoldFineChange, clearLog, setViewMode,
-      copyPhoneLink, toggleProfileEdit, saveProfile
+      copyPhoneLink, toggleProfileEdit, saveProfile, installPWA
     });
 
-    // Leer parámetro ?view=app / ?view=pcb / ?view=db
+    // Leer parámetro ?view=app / ?view=pcb / ?view=db o modo PWA instalado
     const params = new URLSearchParams(window.location.search);
     const vParam = params.get("view");
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
     if (["app", "pcb", "db"].includes(vParam)) setViewMode(vParam);
+    else if (isStandalone) setViewMode("app");
 
     // Inicializar conexión en tiempo real con Firestore
     (async function initCloud() {
