@@ -677,7 +677,7 @@
     <section id="panel-app" class="panel">
       <div class="panel-header">
         <span>1. App Móvil MySpot (Usuario)</span>
-        <span class="panel-tag">Firestore Tiempo Real</span>
+        <span class="panel-tag">En Línea</span>
       </div>
       <div class="panel-body">
         <div class="phone-frame">
@@ -705,14 +705,22 @@
                 <input id="inp-name" type="text" placeholder="Nombre completo" value="Henry Solis" />
                 <input id="inp-plate" type="text" placeholder="Placa (ej. PA-849201)" value="PA-849201" />
                 <input id="inp-tag" type="text" placeholder="ID PanaPass" value="ENA-9028-4412" />
-                <button class="btn-app teal" style="padding:5px;" onclick="saveProfile()">Guardar en Firestore</button>
+                <button class="btn-app teal" style="padding:5px;" onclick="saveProfile()">Guardar Usuario</button>
               </div>
             </div>
 
             <div class="app-card">
-              <h4>Local Cercano (&lt; 1 km)</h4>
-              <div class="mini-row"><span>Destino:</span><strong>Calle 50, Panamá</strong></div>
-              <div class="mini-row"><span>Estacionamiento:</span><strong>Torre Central (320 m)</strong></div>
+              <h4>Buscar Estacionamiento (Radio 1 km)</h4>
+              <div style="display:flex; flex-direction:column; gap:5px; margin-bottom:6px;">
+                <select id="sel-dest" onchange="onDestChange()" style="width:100%; padding:5px 7px; border-radius:6px; border:1px solid #cbd5e1; font-size:11.5px; font-weight:600; color:var(--navy); background:#f8fafc;">
+                  <option value="calle50">📍 Destino: Calle 50 (Área Bancaria)</option>
+                  <option value="multiplaza">📍 Destino: Multiplaza Pacific</option>
+                  <option value="casco">📍 Destino: Casco Antiguo / Cinta Costera</option>
+                  <option value="tocumen">📍 Destino: Tocumen (Fuera de radio 1 km)</option>
+                </select>
+                <input id="inp-datetime" type="datetime-local" style="width:100%; padding:4px 7px; border-radius:6px; border:1px solid #cbd5e1; font-size:11px; color:var(--text);" />
+              </div>
+              <div class="mini-row"><span>Local más cercano:</span><strong id="lbl-local-found" style="color:var(--teal)">Torre Central (320 m)</strong></div>
               <div class="mini-row"><span>Bahía Asignada:</span><strong id="app-slot-badge">Ninguna</strong></div>
               <div style="margin-top:8px; display:flex; gap:6px;">
                 <button id="btn-reserve" class="btn-app teal" onclick="appReserve()">1. Reservar Bahía #14</button>
@@ -928,6 +936,7 @@
       userName: "Henry Solis",
       userPlate: "PA-849201",
       panapassTag: "ENA-9028-4412",
+      destKey: "calle50",
       mode: "LIBRE",
       logs: [],
       discrepancyStart: null,
@@ -960,6 +969,7 @@
           userName: state.userName,
           userPlate: state.userPlate,
           panapassTag: state.panapassTag,
+          destKey: state.destKey,
           mode: state.mode,
           logs: state.logs.slice(0, 12),
           updatedAt: new Date().toISOString()
@@ -1012,6 +1022,19 @@
 
     function toggleProfileEdit() {
       document.getElementById("profile-edit").classList.toggle("open");
+    }
+
+    const DESTINATIONS = {
+      calle50: { local: "Torre Central (320 m)", available: true },
+      multiplaza: { local: "Parking Punta Pacífica (480 m)", available: true },
+      casco: { local: "Plaza Catedral (650 m)", available: true },
+      tocumen: { local: "Sin locales en radio de 1 km", available: false }
+    };
+
+    function onDestChange() {
+      state.destKey = document.getElementById("sel-dest").value || "calle50";
+      syncUI();
+      pushCloudState();
     }
 
     function saveProfile() {
@@ -1208,7 +1231,15 @@
       document.getElementById("app-penalty-total").textContent = `$${state.penaltyTotal.toFixed(2)} USD`;
       document.getElementById("app-penalty-total").style.color = state.penaltyTotal > 0 ? "var(--red)" : "var(--navy)";
 
-      document.getElementById("btn-reserve").disabled = state.rt;
+      // Destino y radio 1 km
+      const destInfo = DESTINATIONS[state.destKey] || DESTINATIONS.calle50;
+      const selDest = document.getElementById("sel-dest");
+      if (selDest && selDest.value !== state.destKey) selDest.value = state.destKey;
+      const lblLocal = document.getElementById("lbl-local-found");
+      lblLocal.textContent = destInfo.local;
+      lblLocal.style.color = destInfo.available ? "var(--teal)" : "var(--red)";
+
+      document.getElementById("btn-reserve").disabled = state.rt || !destInfo.available;
       document.getElementById("btn-gate").disabled = !state.rt || state.gateCheckedIn;
       document.getElementById("btn-exit").disabled = !(state.rt || s1 || state.s2);
 
@@ -1394,8 +1425,16 @@
     Object.assign(window, {
       applyPreset, resetDemo, resetFinesOnly, appReserve, appScanGate, appExit,
       onSliderChange, toggleInput, onHoldFineChange, clearLog, setViewMode,
-      copyPhoneLink, toggleProfileEdit, saveProfile, installPWA
+      copyPhoneLink, toggleProfileEdit, saveProfile, installPWA, onDestChange
     });
+
+    // Fecha/hora actual por defecto en el buscador
+    const dtInput = document.getElementById("inp-datetime");
+    if (dtInput && !dtInput.value) {
+      const now = new Date();
+      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      dtInput.value = now.toISOString().slice(0, 16);
+    }
 
     // Leer parámetro ?view=app / ?view=pcb / ?view=db o modo PWA instalado
     const params = new URLSearchParams(window.location.search);
@@ -1426,6 +1465,7 @@
           state.userName = d.userName || "Henry Solis";
           state.userPlate = d.userPlate || "PA-849201";
           state.panapassTag = d.panapassTag || "ENA-9028-4412";
+          state.destKey = d.destKey || "calle50";
           state.mode = d.mode || "LIBRE";
           state.logs = Array.isArray(d.logs) ? d.logs : [];
           syncUI();
